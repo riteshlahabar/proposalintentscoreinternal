@@ -212,6 +212,8 @@
     </section>
 @endforeach
 
+@include('frontend.smart-page.partials.page-preview', ['btnClass' => 'btn-client'])
+
 @if($ctaSection)
 <section class="client-section reveal" id="sec-cta" data-section="cta">
     <div class="container-client">

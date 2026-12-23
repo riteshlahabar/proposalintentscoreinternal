@@ -287,6 +287,8 @@
 </section>
 @endif
 
+@include('frontend.smart-page.partials.page-preview', ['btnClass' => 'btn btn-primary'])
+
 @if($ctaSection)
 <section class="section" id="sec-cta" data-section="cta">
     <div class="container">

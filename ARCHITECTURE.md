@@ -30,6 +30,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 
 - `AccessService` — salesperson ownership enforcement
 - `UploadService` — sanitized `public/upload` storage
+- `SmartPagePreviewService` — optional HTML page (private storage, served sandboxed at `/{link}/html/view`) and link shown on a Smart Page; `LinkEmbedChecker` decides if the link gets "View here"
 - `CsvService` — reusable streaming import/export
 - `AnalyticsService` — event/session tracking + scoring
 - `PresentationBuilderService` — public token/reference + default sections

@@ -11,7 +11,13 @@ class SmartPage extends Model
     protected $fillable = [
         'prospect_id', 'smart_link_id', 'template_id', 'heading', 'subheading',
         'personalized_message', 'cta_text', 'cta_url', 'cta_type', 'status',
+        'html_path', 'link_url', 'link_embeddable',
     ];
+
+    protected function casts(): array
+    {
+        return ['link_embeddable' => 'boolean'];
+    }
 
     public function prospect(): BelongsTo
     {

@@ -277,6 +277,8 @@
 </section>
 @endif
 
+@include('frontend.smart-page.partials.page-preview', ['btnClass' => 'btn btn-primary'])
+
 @if($ctaSection)
 <section class="section bg-cta" style="background: url('{{ asset('smart-templates/agency/images/1.jpg') }}') center center;" id="sec-cta" data-section="cta">
     <div class="bg-overlay"></div>

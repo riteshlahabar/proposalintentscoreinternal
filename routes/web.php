@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\User\UserController;
 use App\Http\Controllers\Admin\Setting\SettingController;
 use App\Http\Controllers\Admin\Search\SearchController;
+use App\Http\Controllers\Frontend\SmartPage\HtmlPageController;
 use App\Http\Controllers\Frontend\SmartPage\PublicSmartPageController;
 use App\Http\Controllers\Admin\Prospect\ProspectController;
 use App\Http\Controllers\Admin\Prospect\SmartPageController;
@@ -90,6 +91,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
 */
 Route::get('/{link}/{name}', [PublicSmartPageController::class, 'show'])
     ->whereNumber('link')->name('smart.page');
+
+Route::get('/{link}/html/view', HtmlPageController::class)
+    ->whereNumber('link')->name('smart.html');
 
 Route::post('/{link}/track', [PublicSmartPageController::class, 'track'])
     ->whereNumber('link')->middleware('throttle:240,1')->name('smart.track');

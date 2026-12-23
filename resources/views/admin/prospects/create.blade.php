@@ -8,7 +8,7 @@
 
 @section('content')
 @php($page = $prospect->exists ? $prospect->smartPage : null)
-<form method="post" action="{{ $prospect->exists ? route('admin.prospects.update',$prospect) : route('admin.prospects.store') }}" class="card">
+<form method="post" action="{{ $prospect->exists ? route('admin.prospects.update',$prospect) : route('admin.prospects.store') }}" class="card" enctype="multipart/form-data">
     <div class="card-body">
         @csrf
         @if($prospect->exists)@method('PUT')@endif
@@ -20,9 +20,9 @@
                 <div class="col-md-6"><label class="form-label">Contact name</label><input class="form-control" name="contact_name" value="{{ old('contact_name',$prospect->contact_name) }}"></div>
                 <div class="col-md-6"><label class="form-label">Website</label><input class="form-control" name="website" value="{{ old('website',$prospect->website) }}" placeholder="https://"></div>
                 <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="{{ old('email',$prospect->email) }}"></div>
-                <div class="col-md-4"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ old('phone',$prospect->phone) }}" placeholder="Country code + number"></div>
-                <div class="col-md-4"><label class="form-label">Industry</label><input class="form-control" name="industry" value="{{ old('industry',$prospect->industry) }}" placeholder="Pet Grooming"></div>
-                <div class="col-md-4"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ old('location',$prospect->location) }}" placeholder="City, State"></div>
+                <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ old('phone',$prospect->phone) }}" placeholder="Country code + number"></div>
+                <div class="col-md-6"><label class="form-label">Industry</label><input class="form-control" name="industry" value="{{ old('industry',$prospect->industry) }}" placeholder="Pet Grooming"></div>
+                <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ old('location',$prospect->location) }}" placeholder="City, State"></div>
             </div>
         </div>
 
@@ -63,9 +63,30 @@
             @if($prospect->exists)<div class="stat-mini mt-2">Changing the template enables a different set of sections. Content you already wrote is kept.</div>@endif
         </div>
 
+        <div class="form-section">
+            <h6>Page to show the client</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="html_page">Upload HTML page</label>
+                    <input class="form-control @error('html_page') is-invalid @enderror" type="file" id="html_page" name="html_page" accept=".html,.htm">
+                    @error('html_page')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="stat-mini mt-1">{{ $page?->html_path ? 'A page is already uploaded. Choose a file only to replace it.' : 'One .html file, up to 5 MB, with its CSS and images inside it.' }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="link_url">Link</label>
+                    <input class="form-control @error('link_url') is-invalid @enderror" type="url" id="link_url" name="link_url" value="{{ old('link_url',$page?->link_url) }}" placeholder="https://" maxlength="500">
+                    @error('link_url')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+        </div>
+
         <div class="text-end">
             <button class="btn btn-primary px-4">{{ $prospect->exists ? 'Save changes' : 'Create Smart Link' }}</button>
         </div>
     </div>
 </form>
 @endsection
+
+@push('scripts')
+<script>document.querySelector('.is-invalid')?.scrollIntoView({block:'center'});</script>
+@endpush

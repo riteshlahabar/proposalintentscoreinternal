@@ -16,6 +16,7 @@ use App\Services\SmartLink\InstagramProfileService;
 use App\Services\SmartLink\IntentScoreService;
 use App\Services\SmartLink\PageSpeedInsightsService;
 use App\Services\SmartLink\SmartLinkService;
+use App\Services\SmartLink\SmartPagePreviewService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -28,6 +29,7 @@ class ProspectController extends Controller
         private AccessService $access,
         private PageSpeedInsightsService $pageSpeed,
         private InstagramProfileService $instagram,
+        private SmartPagePreviewService $pagePreview,
     ) {
     }
 
@@ -107,9 +109,10 @@ class ProspectController extends Controller
             'status' => 'new',
         ]);
 
-        $this->smartLinks->createForProspect($prospect, $template, [
+        $page = $this->smartLinks->createForProspect($prospect, $template, [
             'personalized_message' => $data['personalized_message'] ?? null,
         ]);
+        $this->pagePreview->save($page, $request->file('html_page'), $data['link_url'] ?? null);
 
         $this->intentScore->recalculate($prospect);
 
@@ -278,6 +281,7 @@ class ProspectController extends Controller
                 $this->smartLinks->applyTemplate($page, SmartPageTemplate::findOrFail($data['template_id']));
             }
 
+            $this->pagePreview->save($page, $request->file('html_page'), $data['link_url'] ?? null);
             $this->resyncWhatsAppCta($page, $oldPhone, $prospect->phone);
         }
 
