@@ -32,6 +32,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 - `UploadService` — sanitized `public/upload` storage
 - `SmartPagePreviewService` — optional HTML page (private storage, served sandboxed at `/{link}/html/view`) and link shown on a Smart Page; `LinkEmbedChecker` decides if the link gets "View here"
 - Setting `why_choose_us_url` — "Why Choose Us" footer link, common to every Smart Page template (`partials/why-choose-us`); empty hides it. New templates must include it
+- `SmartLinkRepository` — query for All Smart Links (`/admin/smart-links`), the only place with Edit Details, Edit Page Content and Delete. My Prospects is for activity and intent score
 - `CsvService` — reusable streaming import/export
 - `AnalyticsService` — event/session tracking + scoring
 - `PresentationBuilderService` — public token/reference + default sections

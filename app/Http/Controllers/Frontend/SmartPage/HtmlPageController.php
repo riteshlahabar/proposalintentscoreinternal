@@ -22,7 +22,7 @@ class HtmlPageController extends Controller
         $disk = Storage::disk(SmartPagePreviewService::DISK);
 
         abort_unless(
-            $page?->status === 'published' && $page->html_path && $disk->exists($page->html_path),
+            $page?->status === 'published' && $page->prospect && $page->html_path && $disk->exists($page->html_path),
             404
         );
 

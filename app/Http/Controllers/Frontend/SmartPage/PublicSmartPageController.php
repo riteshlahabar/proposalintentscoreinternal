@@ -81,7 +81,8 @@ class PublicSmartPageController extends Controller
 
         $page = $link->smartPage()->with(['prospect', 'sections', 'template'])->firstOrFail();
 
-        abort_unless($page->status === 'published', 404);
+        // A deleted prospect takes its page offline with it.
+        abort_unless($page->prospect && $page->status === 'published', 404);
 
         return $page;
     }

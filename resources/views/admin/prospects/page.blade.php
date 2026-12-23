@@ -1,10 +1,10 @@
 @extends('admin.layouts.app')
-@section('title','Smart Page')
-@section('page_title','Smart Page')
+@section('title','Edit Page Content')
+@section('page_title','Edit Page Content')
 @section('page_subtitle','Edit what '.$prospect->business_name.' sees. Turn sections on or off — no page builder needed.')
 @section('page_actions')
 <div class="toolbar-actions">
-    <a class="btn btn-light border" href="{{ route('admin.prospects.show',$prospect) }}"><i class="ri-arrow-left-line me-1"></i>Back</a>
+    <a class="btn btn-light border" href="{{ route('admin.smart-links.index') }}"><i class="ri-arrow-left-line me-1"></i>Back</a>
     @if($page->smartLink)<a class="btn btn-light border" href="{{ $page->smartLink->publicUrl() }}" target="_blank" rel="noopener"><i class="ri-eye-line me-1"></i>Preview</a>@endif
 </div>
 @endsection

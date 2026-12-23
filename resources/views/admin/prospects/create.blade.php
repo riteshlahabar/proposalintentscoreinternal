@@ -1,9 +1,9 @@
 @extends('admin.layouts.app')
-@section('title',$prospect->exists?'Edit Prospect':'Create Smart Link')
-@section('page_title',$prospect->exists?'Edit Prospect':'Create Smart Link')
+@section('title',$prospect->exists?'Edit Details':'Create Smart Link')
+@section('page_title',$prospect->exists?'Edit Details':'Create Smart Link')
 @section('page_subtitle','One form creates the prospect, the Smart Page and a unique Smart Link.')
 @section('page_actions')
-<a class="btn btn-light border" href="{{ route('admin.prospects.index') }}"><i class="ri-arrow-left-line me-1"></i>Back</a>
+<a class="btn btn-light border" href="{{ route('admin.smart-links.index') }}"><i class="ri-arrow-left-line me-1"></i>Back</a>
 @endsection
 
 @section('content')

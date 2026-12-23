@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Search\SearchController;
 use App\Http\Controllers\Frontend\SmartPage\HtmlPageController;
 use App\Http\Controllers\Frontend\SmartPage\PublicSmartPageController;
 use App\Http\Controllers\Admin\Prospect\ProspectController;
+use App\Http\Controllers\Admin\Prospect\SmartLinkListController;
 use App\Http\Controllers\Admin\Prospect\SmartPageController;
 use App\Http\Controllers\Admin\Prospect\SmartDashboardController;
 use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
@@ -43,6 +44,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
+
+    Route::get('smart-links', SmartLinkListController::class)->name('smart-links.index');
 
     Route::get('prospects', [ProspectController::class, 'index'])->name('prospects.index');
     Route::get('prospects/create', [ProspectController::class, 'create'])->name('prospects.create');

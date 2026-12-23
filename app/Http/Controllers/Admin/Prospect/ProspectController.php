@@ -285,7 +285,7 @@ class ProspectController extends Controller
             $this->resyncWhatsAppCta($page, $oldPhone, $prospect->phone);
         }
 
-        return redirect()->route('admin.prospects.show', $prospect)->with('success', 'Prospect updated.');
+        return redirect()->route('admin.smart-links.index')->with('success', 'Details updated.');
     }
 
     /**
@@ -312,7 +312,7 @@ class ProspectController extends Controller
         $this->authorize('delete', $prospect);
         $prospect->delete();
 
-        return redirect()->route('admin.prospects.index')->with('success', 'Prospect moved to trash.');
+        return redirect()->route('admin.smart-links.index')->with('success', 'Smart Link moved to trash.');
     }
 
     /** Sales status dropdown on the detail screen (PDF section 13). */
