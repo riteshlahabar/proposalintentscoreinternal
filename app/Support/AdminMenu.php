@@ -84,11 +84,12 @@ class AdminMenu
             'route' => 'admin.settings.whatsapp',
             'routes' => ['admin.settings.whatsapp', 'admin.settings.whatsapp.update', 'admin.whatsapp.connection', 'admin.whatsapp.restart', 'admin.whatsapp.logout'],
         ],
-        'why-choose-us' => [
-            'group' => 'administration', 'sub' => 'settings', 'label' => 'Why Choose Us Page', 'icon' => 'ri-award-line',
-            'route' => 'admin.settings.why-choose-us',
-            'routes' => ['admin.settings.why-choose-us', 'admin.settings.why-choose-us.update'],
-        ],
+        // Switched off for now. To bring it back, uncomment this and its two routes in routes/web.php.
+        // 'why-choose-us' => [
+        //     'group' => 'administration', 'sub' => 'settings', 'label' => 'Why Choose Us Page', 'icon' => 'ri-award-line',
+        //     'route' => 'admin.settings.why-choose-us',
+        //     'routes' => ['admin.settings.why-choose-us', 'admin.settings.why-choose-us.update'],
+        // ],
         'client-review' => [
             'group' => 'administration', 'sub' => 'settings', 'label' => 'Client Review', 'icon' => 'ri-chat-quote-line',
             'route' => 'admin.settings.client-review',

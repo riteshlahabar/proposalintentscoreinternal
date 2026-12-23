@@ -120,7 +120,7 @@ class RoleMenuAccessTest extends TestCase
         $this->assertSame([
             'Dashboard', 'My Prospects', 'All Smart Links', 'Create Smart Link', 'Client Meetings', 'Smart Templates',
             'Smart Links Overview', 'Intent Scoring', 'Sales Team', 'Roles', 'Company Settings', 'WhatsApp Scan QR',
-            'Why Choose Us Page', 'Client Review', 'Instagram Session',
+            'Client Review', 'Instagram Session',
         ], $this->sidebar());
         $this->get('/admin/search?q=zz')->assertDontSee('<a class="active"', false);
         $this->get('/admin/roles')->assertSee('<a class="active" href="'.route('admin.roles.index').'">', false);
@@ -170,7 +170,7 @@ class RoleMenuAccessTest extends TestCase
         $this->actingAs($this->userWith(['client-review']));
 
         $this->put('/admin/settings/client-review', ['review' => 'Great', 'client_name' => 'Asha'])->assertSessionHasNoErrors()->assertRedirect();
-        $this->put('/admin/settings/why-choose-us', [])->assertForbidden();
+        $this->put('/admin/settings/whatsapp-scan', [])->assertForbidden();
     }
 
     public function test_inactive_role_blocks_login_and_open_sessions(): void

@@ -100,8 +100,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::post('settings/whatsapp/logout', [WhatsAppConnectionController::class, 'logout'])->middleware('throttle:10,1,whatsapp')->name('whatsapp.logout');
     Route::get('settings/whatsapp-scan', [BookingMessageController::class, 'edit'])->name('settings.whatsapp');
     Route::put('settings/whatsapp-scan', [BookingMessageController::class, 'update'])->name('settings.whatsapp.update');
-    Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
-    Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
+    // Switched off for now, together with its menu in AdminMenu.
+    // Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
+    // Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
     Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
     Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
     Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
