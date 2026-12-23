@@ -33,7 +33,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 - Smart Page design: one template, `designs/proposal.blade.php` (assets in `public/smart-templates/proposal`). Dynamic: business, company, date, reference, website demo, the four answers, two prices, footer menu. The rest is static text
 - `SmartPagePreviewService` — HTML page (private storage, served sandboxed at `/{link}/html/view`) or link shown in the website demo; one is required and the HTML page wins. `LinkEmbedChecker` decides if a link can show inside the page
 - Setting `why_choose_us_url` — "Why Choose Us" link in the footer menu; empty hides it
-- Bookings: `BookMeeting` saves to `smart_bookings` (My Bookings), then `BookingNotifier` sends WhatsApp messages to the client and to setting `booking_alert_whatsapp`
+- Bookings: `BookMeeting` saves to `smart_bookings` (Client Meetings), then `BookingNotifier` sends WhatsApp messages to the client and to setting `booking_alert_whatsapp`
 - `WhatsAppService` — client for the separate WhatsApp scan service on the VPS (`WHATSAPP_SCAN_BASE_URL`, `WHATSAPP_SCAN_API_KEY`); its QR code shows in Settings. One service holds one number
 - `SmartLinkRepository` — query for All Smart Links (`/admin/smart-links`), the only place with Edit Details, Edit Page Content and Delete. My Prospects is for activity and intent score
 - `CsvService` — reusable streaming import/export

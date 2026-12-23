@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
-@section('title','My Bookings')
-@section('page_title','My Bookings')
+@section('title','Client Meetings')
+@section('page_title','Client Meetings')
 @section('page_subtitle','Online meetings booked by clients from their Smart Page.')
 
 @section('content')
