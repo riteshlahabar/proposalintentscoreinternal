@@ -88,7 +88,6 @@
   </div>
   <form id="bookingForm"><div class="booking-fields"><input class="full" name="name" placeholder="Your name" autocomplete="name" required><input class="full" name="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp number (with country code)" autocomplete="tel" required pattern="[+0-9 ()-]{8,20}" title="Enter a valid WhatsApp number"></div><button class="booking-submit" type="submit">Confirm slot &amp; add to calendar ↗</button></form>
   <div class="booking-status" id="bookingStatus" role="status"></div>
-  <p class="booking-note">We will confirm on WhatsApp. A calendar invitation is also downloaded to this device.</p>
  </div>
 </div>
 

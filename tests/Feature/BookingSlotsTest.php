@@ -85,7 +85,7 @@ class BookingSlotsTest extends TestCase
 
         $this->get($this->page->smartLink->publicUrl())->assertOk()
             ->assertSee("LET'S TALK · 30 MINUTES", false)->assertSee('Choose a weekday and time')
-            ->assertDontSee('Available meeting hours');
+            ->assertDontSee('Available meeting hours')->assertDontSee('A calendar invitation is also downloaded');
         $this->get(self::URL)->assertOk()->assertSee('name="start" value="11:00"', false)->assertSee('<span>11:00 AM</span>', false)->assertSee('<span>No break</span>', false)->assertSee('value="5" checked', false)->assertDontSee('value="6" checked', false);
     }
 
