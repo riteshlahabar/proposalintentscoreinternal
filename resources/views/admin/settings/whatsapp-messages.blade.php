@@ -30,7 +30,7 @@
                 @error('booking_message_alert')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
         </div>
-        <div class="stat-mini mt-2">These words are replaced when the message is sent: <b>{name}</b> client name, <b>{business}</b> client business name, <b>{whatsapp}</b> client WhatsApp number, <b>{date_time}</b> meeting date and time.</div>
+        <div class="stat-mini mt-2">These words are replaced when the message is sent: <b>{name}</b> client name, <b>{business}</b> client business name, <b>{whatsapp}</b> client WhatsApp number, <b>{date_time}</b> meeting date and time, <b>{link}</b> client smart link.</div>
         <div class="text-end mt-3"><button class="btn btn-primary">Save</button></div>
     </div>
 </form>

@@ -22,7 +22,7 @@ class BookingMessagesTest extends TestCase
 
     private const CLIENT_DEFAULT = "Hello {name},\n\nYour online meeting for {business} is booked for {date_time} IST.\n\nWe will share the meeting link before the meeting.";
 
-    private const ALERT_DEFAULT = "New meeting booked\n\nBusiness: {business}\nName: {name}\nWhatsApp: {whatsapp}\nDate and time: {date_time} IST";
+    private const ALERT_DEFAULT = "New meeting booked\n\nBusiness: {business}\nName: {name}\nWhatsApp: {whatsapp}\nDate and time: {date_time} IST\nLink: {link}";
 
     protected function setUp(): void
     {
@@ -63,7 +63,7 @@ class BookingMessagesTest extends TestCase
 
         $this->assertSame([
             '919876543210' => "Hello Asha Patil,\n\nYour online meeting for Bark & Bath is booked for 24/12/2026 02:30 PM IST.\n\nWe will share the meeting link before the meeting.",
-            '919000000001' => "New meeting booked\n\nBusiness: Bark & Bath\nName: Asha Patil\nWhatsApp: 919876543210\nDate and time: 24/12/2026 02:30 PM IST",
+            '919000000001' => "New meeting booked\n\nBusiness: Bark & Bath\nName: Asha Patil\nWhatsApp: 919876543210\nDate and time: 24/12/2026 02:30 PM IST\nLink: ".url('/'.Prospect::firstOrFail()->smartLink->id.'/bark-bath'),
         ], $this->sent());
     }
 
@@ -83,9 +83,27 @@ class BookingMessagesTest extends TestCase
         ], $this->sent());
     }
 
+    public function test_link_works_in_the_client_message_too(): void
+    {
+        $this->save(['booking_message_client' => 'See {link}'])->assertSessionHasNoErrors();
+        $text = $this->sent()['919876543210'];
+
+        $this->assertStringEndsWith('/bark-bath', $text);
+        $this->get(substr($text, 4))->assertOk()->assertSee('Bark & Bath');
+    }
+
     public function test_placeholder_in_a_client_name_is_not_replaced_again(): void
     {
-        $this->assertStringStartsWith('Hello {business} {whatsapp},', $this->sent('{business} {whatsapp}')['919876543210']);
+        $this->assertStringStartsWith('Hello {business} {link},', $this->sent('{business} {link}')['919876543210']);
+    }
+
+    public function test_missing_client_or_smart_link_leaves_the_link_empty(): void
+    {
+        $this->save(['booking_message_alert' => 'Link: {link}.'])->assertSessionHasNoErrors();
+        $booking = new SmartBooking(['name' => 'Asha', 'whatsapp' => '919876543210', 'starts_at' => '2026-12-24 14:30:00']);
+
+        $this->assertSame('Link: .', BookingMessages::render(BookingMessages::ALERT, $booking->setRelation('prospect', null)));
+        $this->assertSame('Link: .', BookingMessages::render(BookingMessages::ALERT, $booking->setRelation('prospect', new Prospect())));
     }
 
     public static function badTexts(): array
@@ -96,7 +114,7 @@ class BookingMessagesTest extends TestCase
     #[DataProvider('badTexts')]
     public function test_unknown_word_is_refused(string $text, string $shown): void
     {
-        $message = $shown.' is not a word we can replace. Use only {name}, {business}, {whatsapp}, {date_time}.';
+        $message = $shown.' is not a word we can replace. Use only {name}, {business}, {whatsapp}, {date_time}, {link}.';
 
         $this->save(['booking_message_client' => $text])->assertSessionHasErrors(['booking_message_client' => $message])
             ->assertSessionDoesntHaveErrors('booking_message_alert');

@@ -15,11 +15,11 @@ class BookingMessages
 
     public const ALERT = 'booking_message_alert';
 
-    public const PLACEHOLDERS = ['{name}', '{business}', '{whatsapp}', '{date_time}'];
+    public const PLACEHOLDERS = ['{name}', '{business}', '{whatsapp}', '{date_time}', '{link}'];
 
     private const DEFAULTS = [
         self::CLIENT => "Hello {name},\n\nYour online meeting for {business} is booked for {date_time} IST.\n\nWe will share the meeting link before the meeting.",
-        self::ALERT => "New meeting booked\n\nBusiness: {business}\nName: {name}\nWhatsApp: {whatsapp}\nDate and time: {date_time} IST",
+        self::ALERT => "New meeting booked\n\nBusiness: {business}\nName: {name}\nWhatsApp: {whatsapp}\nDate and time: {date_time} IST\nLink: {link}",
     ];
 
     /** @return list<string> our own numbers, each once */
@@ -50,6 +50,7 @@ class BookingMessages
             '{business}' => (string) $booking->prospect?->business_name, // null when the client was just deleted
             '{whatsapp}' => $booking->whatsapp,
             '{date_time}' => $booking->starts_at->format('d/m/Y h:i A'),
+            '{link}' => (string) $booking->prospect?->smartLink?->publicUrl(),
         ]);
     }
 
