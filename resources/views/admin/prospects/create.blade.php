@@ -35,7 +35,6 @@
         <div class="form-section">
             <h6>Sales information</h6>
             <div class="row g-3">
-                <div class="col-md-6"><label class="form-label">Offer</label><input class="form-control" name="offer" value="{{ old('offer',$prospect->offer) }}" placeholder="What you are pitching"></div>
                 <div class="col-md-6">
                     <label class="form-label">Salesperson</label>
                     <select class="form-select" name="salesperson_id" @disabled(auth()->user()->role==='salesperson')>

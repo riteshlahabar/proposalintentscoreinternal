@@ -99,7 +99,6 @@ class ProspectController extends Controller
             'phone' => $data['phone'] ?? null,
             'industry' => $data['industry'] ?? null,
             ...Arr::only($data, array_keys(Prospect::ADDRESS_FIELDS)),
-            'offer' => $data['offer'] ?? null,
             'salesperson_id' => $this->access->enforceOwner($data['salesperson_id'] ?? null) ?: auth()->id(),
             'status' => 'new',
         ]);
@@ -158,7 +157,6 @@ class ProspectController extends Controller
             'phone' => $data['phone'] ?? null,
             'industry' => $data['industry'] ?? null,
             ...Arr::only($data, array_keys(Prospect::ADDRESS_FIELDS)),
-            'offer' => $data['offer'] ?? null,
             'salesperson_id' => $this->access->enforceOwner($data['salesperson_id'] ?? null) ?: $prospect->salesperson_id,
         ]);
 

@@ -26,7 +26,7 @@ class EditFormDataTest extends TestCase
             'business_name' => 'Sharma Dental', 'contact_name' => 'Ravi Sharma', 'website' => 'https://sharma.example.com',
             'email' => 'ravi@example.com', 'phone' => '919800000001', 'industry' => 'Dental', 'address' => 'Shop 4',
             'area' => 'Kothrud', 'city' => 'Pune City', 'landmark' => 'Near Bus Stand', 'district' => 'Pune District',
-            'state' => 'Maharashtra', 'pincode' => '411038', 'offer' => 'New website', 'link_url' => 'https://1.1.1.1/demo',
+            'state' => 'Maharashtra', 'pincode' => '411038', 'link_url' => 'https://1.1.1.1/demo',
         ];
         $answers = ['offer' => 'Answer one', 'serve' => 'Answer two', 'value' => 'Answer three', 'goal' => 'Answer four'];
 
@@ -49,5 +49,26 @@ class EditFormDataTest extends TestCase
         foreach ($answers as $answer) {
             $content->assertSee($answer);
         }
+    }
+
+    public function test_a_stored_offer_survives_saving_edit_details(): void
+    {
+        $this->seed();
+        Http::fake(['*' => Http::response('ok')]);
+        $this->actingAs(User::firstOrFail());
+        $prospect = Prospect::has('smartPage')->firstOrFail();
+        $prospect->update(['offer' => 'Old offer']);
+
+        foreach (['/admin/prospects/create', "/admin/prospects/{$prospect->id}/edit"] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('name="offer"', false);
+        }
+
+        $this->put("/admin/prospects/{$prospect->id}", [
+            'business_name' => 'Renamed Business', 'template_id' => $prospect->smartPage->template_id, 'link_url' => 'https://1.1.1.1/demo',
+        ])->assertSessionHasNoErrors();
+
+        $prospect->refresh();
+        $this->assertSame('Renamed Business', $prospect->business_name);
+        $this->assertSame('Old offer', $prospect->offer);
     }
 }

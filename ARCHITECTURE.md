@@ -37,6 +37,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 - `WhatsAppService` — client for the separate WhatsApp scan service on the VPS (`WHATSAPP_SCAN_BASE_URL`, `WHATSAPP_SCAN_API_KEY`); its QR code shows in Settings > WhatsApp Scan QR. One service holds one number
 - `SmartLinkRepository` — query for All Smart Links (`/admin/smart-links`), the only place with Edit Details, Edit Page Content and Delete. My Prospects is for activity and intent score
 - Client address: `Prospect::ADDRESS_FIELDS` (address, area, city, landmark, district, state, pincode), which replaced `location`
+- `prospects.offer` has no form input any more; saved values still show on All Smart Links and the prospect page
 - Website and Instagram audits were removed from the prospect page; their saved rows stay in the database
 - `CsvService` — reusable streaming import/export
 - `AnalyticsService` — event/session tracking + scoring

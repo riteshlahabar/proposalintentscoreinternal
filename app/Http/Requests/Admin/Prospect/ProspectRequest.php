@@ -32,7 +32,6 @@ class ProspectRequest extends FormRequest
             'district' => ['nullable', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'pincode' => ['nullable', 'digits:6'],
-            'offer' => ['nullable', 'string', 'max:200'],
             'personalized_message' => ['nullable', 'string', 'max:5000'],
             'salesperson_id' => ['nullable', 'exists:users,id'],
             'status' => ['nullable', Rule::in(Prospect::STATUSES)],
