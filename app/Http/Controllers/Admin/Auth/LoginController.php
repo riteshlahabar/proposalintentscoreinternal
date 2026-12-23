@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Push\PushDevice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,8 +47,11 @@ class LoginController extends Controller
             ->onlyInput('email');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request, PushDevice $device): RedirectResponse
     {
+        // Notifications carry client names, so they stop on this device.
+        $device->forgetQuietly($request->user(), $request->input('push_endpoint'));
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

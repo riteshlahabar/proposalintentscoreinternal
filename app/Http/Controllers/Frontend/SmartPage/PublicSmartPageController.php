@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting\Setting;
 use App\Models\SmartLink\SmartLinkModel;
 use App\Models\SmartLink\SmartPageTemplate;
+use App\Services\SmartLink\ProposalViewNotifier;
 use App\Services\SmartLink\SmartTrackingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -48,7 +49,7 @@ class PublicSmartPageController extends Controller
         return redirect()->to($link->publicUrl(), 301);
     }
 
-    public function track(Request $request, SmartLinkModel $link, SmartTrackingService $tracking): JsonResponse
+    public function track(Request $request, SmartLinkModel $link, SmartTrackingService $tracking, ProposalViewNotifier $notifier): JsonResponse
     {
         $page = $link->livePageOrFail();
 
@@ -61,7 +62,9 @@ class PublicSmartPageController extends Controller
             'metadata' => ['nullable', 'array'],
         ]);
 
-        $tracking->track($page, $request, $data);
+        if ($tracking->track($page, $request, $data)) {
+            $notifier->pageEvent($link, $request, $data['session_id']);
+        }
 
         return response()->json(['ok' => true]);
     }

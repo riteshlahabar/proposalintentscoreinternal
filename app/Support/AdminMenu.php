@@ -12,7 +12,7 @@ use App\Models\User;
 class AdminMenu
 {
     /** Open to every signed-in user whose account and role are active. */
-    public const ALWAYS = ['admin.dashboard', 'admin.logout'];
+    public const ALWAYS = ['admin.dashboard', 'admin.logout', 'admin.push.store', 'admin.push.destroy'];
 
     public const GROUPS = ['smart-links' => 'Smart Links', 'administration' => 'Administration'];
 

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\SmartLink\Prospect;
 use App\Policies\SmartLink\ProspectPolicy;
+use App\Services\Push\PushSender;
+use App\Services\Push\WebPushSender;
 use App\Services\SmartLink\Instagram\ProfileSource;
 use App\Services\SmartLink\Instagram\WebProfileSource;
 use Illuminate\Pagination\Paginator;
@@ -15,6 +17,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(PushSender::class, fn () => new WebPushSender);
+
         // Swapping the Instagram provider is a config change, not a code change:
         // register the new class in services.instagram.sources and point
         // INSTAGRAM_SOURCE at it.

@@ -1,0 +1,14 @@
+{
+    "name": "IntentScore Management System",
+    "short_name": "IntentScore",
+    "id": "/admin",
+    "start_url": "/admin",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#001040",
+    "icons": [
+        { "src": "/images/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/images/turnkey-favicon.png", "sizes": "256x256", "type": "image/png" }
+    ]
+}

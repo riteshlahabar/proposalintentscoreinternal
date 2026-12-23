@@ -156,9 +156,19 @@
         send('time_spent', { duration_ms: Date.now() - openedAt });
     }
 
+    /* Coming back to a tab left in the background for 30 minutes is a new visit. */
+    var AWAY_MS = 30 * 60 * 1000;
+    var hiddenAt = null;
+
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'hidden') {
+            hiddenAt = Date.now();
             reportTotalTime();
+        } else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) {
+            sessionId = uuid();
+            openedAt = Date.now();
+            reported = false;
+            send('page_opened');
         }
     });
 

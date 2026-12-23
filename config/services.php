@@ -41,6 +41,13 @@ return [
         'key' => env('WHATSAPP_SCAN_API_KEY'),
     ],
 
+    // Browser notifications. Make the keys once with: php artisan push:keys
+    'web_push' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT'),
+    ],
+
     'pagespeed' => [
         'key' => env('PAGESPEED_API_KEY'),
     ],

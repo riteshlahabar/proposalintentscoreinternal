@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\Push\PushSubscriptionController;
 use App\Http\Controllers\Admin\User\RoleController;
 use App\Http\Controllers\Admin\User\RoleTransferController;
 use App\Http\Controllers\Admin\User\UserController;
@@ -54,6 +55,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
+
+    // Browser notifications: save or remove this device.
+    Route::post('push-subscription', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1,push')->name('push.store');
+    Route::delete('push-subscription', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1,push')->name('push.destroy');
 
     Route::get('smart-links', SmartLinkListController::class)->name('smart-links.index');
     Route::get('bookings', BookingListController::class)->name('bookings.index');
