@@ -54,17 +54,26 @@
 <article class="price-card recommended reveal"><div class="price-label">Website Plus · Recommended</div><div class="price">{{ \App\Support\Rupees::format($page->plus_price) }} <small>/ one-time</small></div><p class="price-desc">Everything in Website Essentials, with extended SSL coverage, business email and ongoing access to our support team.</p><ul class="ticks"><li><strong>Everything included in Website Essentials</strong></li><li>SSL certificate free for 2 years <strong>(value ₹10,000)</strong></li><li>5 corporate email addresses</li><li>Support included</li><li>On-call support Monday to Friday, 11 AM to 6 PM</li><li>Guidance for website-related queries and assistance</li><li>Google Analytics integration</li></ul><div class="cost-note"><b>Domain &amp; hosting:</b> At actuals, approximately ₹4,000.</div><button class="btn btn-primary" type="button" data-open-booking data-track="cta_clicked" data-label="Book a meeting" data-plan="Website Plus">Discuss Website Plus</button></article></div><p style="font-size:10px;color:#c9cde0;margin-top:20px">Commercial notes: Domain and hosting are charged separately at actuals (approximately ₹4,000). SSL certificate value is shown for reference and is provided free for the stated period under each plan. Taxes, if applicable, are additional. Scope and final deliverables will be confirmed before project commencement.</p></div></section>
 <section class="section white" id="journey" data-section="journey"><div class="wrap"><div class="section-head reveal"><div class="kicker">07 / How we move forward</div><h2>A simple path from approval to launch.</h2><p class="sub">A collaborative process with clear checkpoints, ownership and visibility at every stage.</p></div><div class="steps"><div class="step reveal"><span>STEP 01</span><h3>Confirm the scope</h3><p>Agree on pages, functionality, deliverables and commercials.</p></div><div class="step reveal"><span>STEP 02</span><h3>Design & content</h3><p>Align on the visual direction and gather required business content.</p></div><div class="step reveal"><span>STEP 03</span><h3>Build & review</h3><p>Develop, test and refine the website with your feedback.</p></div><div class="step reveal"><span>STEP 04</span><h3>Launch & handover</h3><p>Deploy the approved website and provide the agreed handover.</p></div></div></div></section>
 <section class="closing" id="contact" data-section="contact"><div class="wrap"><div class="closing-box reveal"><div><h2>Shall we bring your digital vision to life?</h2><p>Let’s review the demo, finalise the scope and plan your next step.</p></div><button class="btn btn-primary" type="button" data-open-booking data-track="cta_clicked" data-label="Book a meeting">Book an Online Meeting ↗</button></div></div></section>
-</main><footer class="footer"><div class="wrap">
-<nav class="footer-menu" aria-label="Footer">
+</main><footer class="footer"><div class="wrap footer-main">
+<div class="footer-about">
+<strong>{{ $company }}</strong>
+<span>Design · Development · Digital Growth</span>
+</div>
+<nav class="footer-menu" aria-label="Explore">
+<h3>Explore</h3>
 <a href="#demo">Website Demo</a>
 <a href="#understanding">Your Business</a>
 <a href="#benefits">Why Turnkey</a>
 <a href="#timeline">Our Journey</a>
+</nav>
+<nav class="footer-menu" aria-label="Get started">
+<h3>Get Started</h3>
 <a href="#pricing">Investment</a>
 <a href="#contact">Contact</a>
 @if($settings['why_choose_us_url'] ?? false)<a href="{{ $settings['why_choose_us_url'] }}" target="_blank" rel="noopener">Why Choose Us</a>@endif
 </nav>
-<span>© 2026 Turnkey Infotech. All rights reserved.</span><span>Prepared for {{ $prospect->business_name }} · Confidential proposal</span><span>Design · Development · Digital Growth</span></div></footer>
+</div>
+<div class="wrap footer-bottom"><span>© 2026 Turnkey Infotech. All rights reserved.</span><span>Prepared for {{ $prospect->business_name }} · Confidential proposal</span></div></footer>
 <a class="wa-float wa-cta" href="#" aria-label="Chat with Turnkey Infotech sales on WhatsApp" data-track="whatsapp_clicked" data-label="WhatsApp Sales" data-message="Hello Turnkey Infotech, I have viewed your proposal and would like to connect with a sales executive."><svg class="wa-icon" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3C8.86 3 3.04 8.8 3.04 15.95c0 2.28.6 4.5 1.75 6.46L3 29l6.78-1.77a13 13 0 0 0 6.23 1.58h.01c7.15 0 12.97-5.81 12.98-12.96A12.9 12.9 0 0 0 25.2 6.7 12.9 12.9 0 0 0 16.02 3Zm0 23.6h-.01a10.7 10.7 0 0 1-5.45-1.5l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.65 10.65 0 0 1-1.64-5.65c0-5.9 4.8-10.7 10.7-10.7 2.86 0 5.55 1.12 7.57 3.14a10.63 10.63 0 0 1 3.13 7.58c0 5.9-4.8 10.7-10.7 10.7Zm5.87-8.02c-.32-.16-1.9-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.21.32-.84 1.05-1.03 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.84-1.6-1.88-1.79-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.76-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.22 0-.57.08-.86.4-.3.32-1.13 1.1-1.13 2.68s1.16 3.1 1.32 3.31c.16.22 2.28 3.48 5.52 4.88.77.33 1.37.53 1.84.68.77.24 1.47.2 2.02.12.62-.1 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.3-.21-.62-.37Z"/></svg><span>Chat with Sales</span></a>
 
 <div class="booking-overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">

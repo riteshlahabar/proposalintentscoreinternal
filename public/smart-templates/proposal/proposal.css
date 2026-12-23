@@ -46,6 +46,13 @@ body{color:#333;background:#faf9f8}.topbar{background:rgba(255,255,255,.94);bord
 .demo-frame{display:block;width:100%;height:640px;border:0;background:#fff}
 .demo-external{min-height:455px;display:grid;place-items:center;text-align:center;padding:30px;color:#657084;font-size:14px}
 .address{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.footer-menu{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:12px;padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid #ffffff1f}
+.footer{padding:48px 0 24px}
+.footer .footer-main{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;padding-bottom:32px}
+.footer-about strong{display:block;color:#fff;font-size:18px;margin-bottom:8px}
+.footer-about span{font-size:13px}
+.footer-menu{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:13px}
+.footer-menu h3{color:#fff;font-size:14px;margin:0 0 4px}
 .footer-menu a:hover{color:#f58220}
+.footer .footer-bottom{border-top:1px solid #ffffff1f;padding-top:18px}
+@media(max-width:700px){.footer .footer-main{grid-template-columns:1fr 1fr}.footer-about{grid-column:1/-1}}
 .booking-status.error{background:#fdecec;color:#a02222}
