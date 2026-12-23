@@ -24,7 +24,7 @@ class SmartPage extends Model
         'prospect_id', 'smart_link_id', 'template_id', 'heading', 'subheading',
         'personalized_message', 'cta_text', 'cta_url', 'cta_type', 'status',
         'html_path', 'link_url', 'link_embeddable',
-        'proposal_answers', 'essentials_price', 'plus_price',
+        'proposal_answers', 'opportunity', 'essentials_price', 'plus_price',
     ];
 
     protected $attributes = [
