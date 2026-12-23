@@ -33,12 +33,15 @@ class SettingController extends Controller
             'company_address' => ['nullable', 'string', 'max:1000'],
             'company_about' => ['nullable', 'string', 'max:5000'],
             'privacy_notice' => ['nullable', 'string', 'max:10000'],
+            'why_choose_us_url' => ['nullable', 'url:http,https', 'max:500'],
             // Smart Page header only; a missing row reads as 'both' at render time.
             'header_display' => ['required', 'in:logo,name,both'],
             // Smart Page header logo height in px. Tablet and mobile scale off this one
             // value, so the field stays a single number.
             'header_logo_height' => ['required', 'integer', 'min:24', 'max:160'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+        ], [
+            'why_choose_us_url.url' => 'Enter a full link starting with https://',
         ]);
 
         foreach ($data as $key => $value) {

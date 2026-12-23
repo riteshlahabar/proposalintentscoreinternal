@@ -322,6 +322,7 @@
                         <li><a href="#sec-{{ $s->section_type }}" class="text-foot"><i class="uil uil-angle-right-b me-1"></i> {{ $s->title ?: \App\Models\SmartLink\SmartPageTemplate::sectionLabel($s->section_type) }}</a></li>
                         @endif
                     @endforeach
+                    @if($settings['why_choose_us_url'] ?? false)<li>@include('frontend.smart-page.partials.why-choose-us')</li>@endif
                 </ul>
             </div>
 

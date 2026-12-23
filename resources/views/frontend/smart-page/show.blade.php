@@ -238,6 +238,7 @@
 @endif
 
 <div class="privacy-note">
+    @include('frontend.smart-page.partials.why-choose-us', ['icon' => false])
     {{ $settings['privacy_notice'] ?? 'This page records which sections you view and which tools you use, so we can follow up with what is actually relevant to you.' }}
 </div>
 
