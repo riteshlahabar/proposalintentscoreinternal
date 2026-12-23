@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
 use App\Http\Controllers\Admin\Prospect\IntentSettingController;
 use App\Http\Controllers\Admin\Setting\InstagramSettingController;
 use App\Http\Controllers\Admin\Setting\WhatsAppConnectionController;
+use App\Http\Controllers\Admin\Setting\BookingMessageController;
 use App\Http\Controllers\Admin\Setting\BookingSlotsController;
 use App\Http\Controllers\Admin\Setting\ClientReviewController;
 use App\Http\Controllers\Admin\Setting\WhyChooseUsController;
@@ -99,9 +100,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
     Route::post('settings/whatsapp/restart', [WhatsAppConnectionController::class, 'restart'])->middleware('throttle:10,1,whatsapp')->name('whatsapp.restart');
     Route::post('settings/whatsapp/logout', [WhatsAppConnectionController::class, 'logout'])->middleware('throttle:10,1,whatsapp')->name('whatsapp.logout');
-    Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
-    Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
-    Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
+    Route::get('settings/whatsapp-scan', [BookingMessageController::class, 'edit'])->name('settings.whatsapp');
+    Route::put('settings/whatsapp-scan', [BookingMessageController::class, 'update'])->name('settings.whatsapp.update');
+    // Switched off for now, together with its menu in AdminMenu.
+    // Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
+    // Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
     Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
     Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
     Route::get('settings/booking-slots', [BookingSlotsController::class, 'edit'])->name('settings.booking-slots');
