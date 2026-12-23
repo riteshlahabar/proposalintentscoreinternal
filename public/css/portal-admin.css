@@ -16,3 +16,13 @@
 .smart-links-table thead .actions{background:#f8fafb}
 .push-message{position:fixed;top:72px;right:13px;z-index:1060;display:flex;gap:10px;align-items:flex-start;width:min(360px,calc(100vw - 26px));background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 8px 24px rgba(15,23,42,.14)}
 .push-message .btn-close{flex:none;font-size:10px;margin-top:3px}
+.slot-calendar{max-width:420px;border:1px solid var(--line);border-radius:10px;padding:12px}
+.slot-calendar.is-invalid{border-color:var(--danger)}
+.slot-calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.slot-calendar-days span{font-size:11px;color:var(--muted)}
+.slot-calendar-days button{height:36px;padding:0;border:1px solid #dde2e6;border-radius:7px;background:#fff;font-size:13px;color:var(--ink)}
+.slot-calendar-days button:hover:enabled{border-color:var(--brand)}
+.slot-calendar-days button:disabled{opacity:.45;cursor:not-allowed}
+.slot-calendar-days button.off{background:var(--soft);border-style:dashed}
+.slot-calendar-days button.closed{background:var(--danger);border-color:var(--danger);color:#fff;text-decoration:line-through}
+.slot-preview{border:1px solid var(--line);border-radius:7px;background:var(--soft);padding:5px 10px;font-size:12px;white-space:nowrap}

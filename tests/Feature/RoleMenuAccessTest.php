@@ -73,6 +73,8 @@ class RoleMenuAccessTest extends TestCase
 
     public function test_each_menu_opens_its_own_page_and_no_other(): void
     {
+        // One request per menu pair is more than the admin limit of 200 a minute.
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
         $user = $this->userWith([]);
 
         foreach (AdminMenu::assignable() as $key => $item) {
@@ -120,7 +122,7 @@ class RoleMenuAccessTest extends TestCase
         $this->assertSame([
             'Dashboard', 'My Prospects', 'All Smart Links', 'Create Smart Link', 'Client Meetings', 'Smart Templates',
             'Smart Links Overview', 'Intent Scoring', 'Sales Team', 'Roles', 'Company Settings', 'WhatsApp Scan QR',
-            'Why Choose Us Page', 'Client Review', 'Instagram Session',
+            'Why Choose Us Page', 'Client Review', 'Booking Slots', 'Instagram Session',
         ], $this->sidebar());
         $this->get('/admin/search?q=zz')->assertDontSee('<a class="active"', false);
         $this->get('/admin/roles')->assertSee('<a class="active" href="'.route('admin.roles.index').'">', false);

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\Search\SearchController;
 use App\Http\Controllers\Frontend\SmartPage\BookingController;
 use App\Http\Controllers\Frontend\SmartPage\HtmlPageController;
 use App\Http\Controllers\Frontend\SmartPage\PublicSmartPageController;
+use App\Http\Controllers\Frontend\SmartPage\TakenSlotController;
 use App\Http\Controllers\Frontend\SmartPage\WhyChooseUsPageController;
 use App\Http\Controllers\Admin\Prospect\BookingListController;
 use App\Http\Controllers\Admin\Prospect\ProspectController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
 use App\Http\Controllers\Admin\Prospect\IntentSettingController;
 use App\Http\Controllers\Admin\Setting\InstagramSettingController;
 use App\Http\Controllers\Admin\Setting\WhatsAppConnectionController;
+use App\Http\Controllers\Admin\Setting\BookingSlotsController;
 use App\Http\Controllers\Admin\Setting\ClientReviewController;
 use App\Http\Controllers\Admin\Setting\WhyChooseUsController;
 use App\Http\Controllers\Api\InstagramWorkerController;
@@ -102,6 +104,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
     Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
     Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
+    Route::get('settings/booking-slots', [BookingSlotsController::class, 'edit'])->name('settings.booking-slots');
+    Route::put('settings/booking-slots', [BookingSlotsController::class, 'update'])->name('settings.booking-slots.update');
     Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
     Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
 });
@@ -127,6 +131,9 @@ Route::get('/{link}/html/view', [HtmlPageController::class, 'legacy'])
 
 Route::post('/{link}/book', BookingController::class)
     ->whereNumber('link')->middleware('throttle:10,10,booking')->name('smart.book');
+
+Route::get('/{link}/book/taken', TakenSlotController::class)
+    ->whereNumber('link')->middleware('throttle:60,1,taken')->name('smart.book.taken');
 
 Route::post('/{link}/track', [PublicSmartPageController::class, 'track'])
     ->whereNumber('link')->middleware('throttle:240,1')->name('smart.track');

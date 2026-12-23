@@ -94,6 +94,11 @@ class AdminMenu
             'route' => 'admin.settings.client-review',
             'routes' => ['admin.settings.client-review', 'admin.settings.client-review.update'],
         ],
+        'booking-slots' => [
+            'group' => 'administration', 'sub' => 'settings', 'label' => 'Booking Slots', 'icon' => 'ri-calendar-2-line',
+            'route' => 'admin.settings.booking-slots',
+            'routes' => ['admin.settings.booking-slots', 'admin.settings.booking-slots.update'],
+        ],
         'instagram' => [
             'group' => 'administration', 'label' => 'Instagram Session', 'icon' => 'ri-instagram-line',
             'route' => 'admin.instagram.settings',

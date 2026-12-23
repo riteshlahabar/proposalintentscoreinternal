@@ -5,7 +5,11 @@ namespace App\Repositories\SmartLink;
 use App\Models\SmartLink\Prospect;
 use App\Models\SmartLink\SmartBooking;
 use App\Services\Common\AccessService;
+use App\Support\BookingSlots;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class BookingRepository
 {
@@ -36,5 +40,28 @@ class BookingRepository
             ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString();
+    }
+
+    /** Start times of every booked meeting from today on, for all clients. */
+    public function upcomingStarts(): Collection
+    {
+        $today = now(BookingSlots::TIMEZONE)->startOfDay()->setTimezone(config('app.timezone'));
+
+        return $this->booked()->where('starts_at', '>=', $today)->pluck('starts_at');
+    }
+
+    /** Whether a meeting of this length would overlap a booked one. */
+    public function isTaken(CarbonInterface $startsAt, int $minutes): bool
+    {
+        return $this->booked()
+            ->where('starts_at', '>', $startsAt->copy()->subMinutes($minutes))
+            ->where('starts_at', '<', $startsAt->copy()->addMinutes($minutes))
+            ->exists();
+    }
+
+    /** The meetings listed in Client Meetings. Deleting a prospect takes its meetings off, which frees their slots. */
+    private function booked(): Builder
+    {
+        return SmartBooking::whereHas('prospect');
     }
 }

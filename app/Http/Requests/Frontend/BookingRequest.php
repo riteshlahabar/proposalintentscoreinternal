@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Frontend;
 
-use App\Models\SmartLink\SmartBooking;
+use App\Support\BookingSlots;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -10,6 +10,8 @@ use Illuminate\Validation\Validator;
 
 class BookingRequest extends FormRequest
 {
+    private ?array $slots = null;
+
     public function authorize(): bool
     {
         return true;
@@ -27,7 +29,7 @@ class BookingRequest extends FormRequest
             'name' => ['required', 'string', 'max:80', 'regex:/^[\pL\pM .\'-]+$/u'],
             'whatsapp' => ['required', 'digits_between:10,15'],
             'date' => ['required', 'date_format:Y-m-d'],
-            'time' => ['required', Rule::in(SmartBooking::SLOTS)],
+            'time' => ['required', Rule::in(BookingSlots::slots($this->slotSettings()))],
         ];
     }
 
@@ -39,9 +41,15 @@ class BookingRequest extends FormRequest
             }
 
             $startsAt = $this->startsAt();
+            $error = match (true) {
+                $startsAt->isPast() => 'This time has passed. Please choose a later time.',
+                $startsAt->gt(now()->addYear()) => 'Please choose a date within one year.',
+                ! BookingSlots::isOpenOn($this->slotSettings(), $startsAt->copy()->setTimezone(BookingSlots::TIMEZONE)) => 'We have no meetings on this date. Please choose another date.',
+                default => null,
+            };
 
-            if ($startsAt->isWeekend() || $startsAt->isPast() || $startsAt->gt(now()->addYear())) {
-                $validator->errors()->add('time', 'Please choose a later weekday time.');
+            if ($error) {
+                $validator->errors()->add('time', $error);
             }
         }];
     }
@@ -51,12 +59,18 @@ class BookingRequest extends FormRequest
         return [
             'name.regex' => 'Please enter your name using letters only.',
             'whatsapp.digits_between' => 'Please enter a valid WhatsApp number.',
+            'time.in' => 'This time is not available. Please choose another time.',
         ];
     }
 
     public function startsAt(): Carbon
     {
-        return Carbon::createFromFormat('Y-m-d g:i A', $this->input('date').' '.$this->input('time'), 'Asia/Kolkata')
+        return Carbon::createFromFormat('Y-m-d g:i A', $this->input('date').' '.$this->input('time'), BookingSlots::TIMEZONE)
             ->setTimezone(config('app.timezone'));
+    }
+
+    private function slotSettings(): array
+    {
+        return $this->slots ??= BookingSlots::current();
     }
 }
