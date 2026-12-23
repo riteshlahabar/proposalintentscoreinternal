@@ -95,6 +95,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
     Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
+    Route::post('settings/whatsapp/restart', [WhatsAppConnectionController::class, 'restart'])->middleware('throttle:10,1,whatsapp')->name('whatsapp.restart');
+    Route::post('settings/whatsapp/logout', [WhatsAppConnectionController::class, 'logout'])->middleware('throttle:10,1,whatsapp')->name('whatsapp.logout');
     Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
     Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
     Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');

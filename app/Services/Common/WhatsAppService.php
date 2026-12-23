@@ -7,9 +7,12 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
-/** Client for the WhatsApp scan service on the VPS (status, QR code and sending). */
+/** Client for the WhatsApp scan service on the VPS (status, QR code, restart, logout and sending). */
 class WhatsAppService
 {
+    /** Seconds; the service itself waits up to 7 for WhatsApp to confirm a logout, then starts again. */
+    private const COMMAND_TIMEOUT = 30;
+
     public function isConfigured(): bool
     {
         return filled(config('services.whatsapp.base_url')) && filled(config('services.whatsapp.key'));
@@ -35,12 +38,24 @@ class WhatsAppService
 
             return is_string($qr) && str_starts_with($qr, 'data:image/')
                 ? ['qr' => $qr] + $result
-                : ['message' => 'Waiting for the QR code...'] + $result;
+                : ['message' => $this->waitingMessage($status['state'] ?? null)] + $result;
         } catch (Throwable $e) {
             report($e);
 
             return ['message' => 'The WhatsApp service is not answering.'] + $result;
         }
+    }
+
+    /** Reconnects and keeps the login. Returns null, or the message to show when it failed. */
+    public function restart(): ?string
+    {
+        return $this->command('restart', 'Could not restart WhatsApp. Please try again.');
+    }
+
+    /** Removes the login, so a new QR code is made. Returns null, or the message to show when it failed. */
+    public function logout(): ?string
+    {
+        return $this->command('logout', 'Could not log out WhatsApp. Please try again.');
     }
 
     public function send(string $phone, string $message): void
@@ -50,6 +65,32 @@ class WhatsAppService
         }
 
         $this->client()->post('send', ['phone' => $phone, 'message' => $message])->throw();
+    }
+
+    private function command(string $path, string $error): ?string
+    {
+        if (! $this->isConfigured()) {
+            return 'WhatsApp service is not configured.';
+        }
+
+        try {
+            $response = $this->client()->timeout(self::COMMAND_TIMEOUT)->post($path);
+
+            if ($response->status() === 409) {
+                return 'A logout is already running. Wait a few seconds, then press Refresh.';
+            }
+
+            return $response->throw()->json('success') === true ? null : $error;
+        } catch (Throwable $e) {
+            report($e);
+
+            return $error;
+        }
+    }
+
+    private function waitingMessage(?string $state): string
+    {
+        return in_array($state, ['starting', 'reconnecting'], true) ? 'Connecting to WhatsApp...' : 'Waiting for the QR code...';
     }
 
     private function client(): PendingRequest

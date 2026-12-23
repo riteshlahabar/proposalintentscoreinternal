@@ -13,4 +13,19 @@ class WhatsAppConnectionController extends Controller
     {
         return response()->json($whatsApp->connection());
     }
+
+    public function restart(WhatsAppService $whatsApp): JsonResponse
+    {
+        return $this->answer($whatsApp->restart());
+    }
+
+    public function logout(WhatsAppService $whatsApp): JsonResponse
+    {
+        return $this->answer($whatsApp->logout());
+    }
+
+    private function answer(?string $error): JsonResponse
+    {
+        return response()->json(['message' => $error], $error === null ? 200 : 502);
+    }
 }
