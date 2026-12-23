@@ -8,7 +8,7 @@
 .sidebar-sub summary .chevron{margin-left:auto;transition:transform .18s ease}
 .sidebar-sub:not([open]) summary .chevron{transform:rotate(-90deg)}
 .sidebar-sub summary:hover{background:#eaeefa;color:var(--brand-dark)}
-.sidebar-sub a{padding-left:43px}
+.sidebar-sub a{padding-left:30px}
 .smart-links-table th,.smart-links-table td{white-space:nowrap}
 .smart-links-table td{max-width:240px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .smart-links-table th a{color:inherit;text-decoration:none}
