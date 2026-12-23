@@ -98,7 +98,7 @@ class SmartPagePreviewTest extends TestCase
 
         $this->put('/admin/prospects/'.$page->prospect_id, $this->form(['html_page' => $this->html('New')]));
         Storage::disk('local')->assertMissing($first)->assertExists($page->refresh()->html_path);
-        $this->get('/admin/prospects/'.$page->prospect_id.'/edit')->assertOk()->assertSee('already uploaded');
+        $this->get('/admin/prospects/'.$page->prospect_id.'/edit')->assertOk()->assertSee('This page is uploaded');
     }
 
     public function test_embed_checker_rules(): void

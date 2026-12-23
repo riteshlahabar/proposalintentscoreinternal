@@ -1,0 +1,53 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\SmartLink\Prospect;
+use App\Models\SmartLink\SmartPageTemplate;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class EditFormDataTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_everything_typed_on_create_is_shown_when_editing(): void
+    {
+        $this->seed();
+        Storage::fake('local');
+        Http::fake(['*' => Http::response('ok')]);
+        $this->actingAs(User::firstOrFail());
+
+        $details = [
+            'business_name' => 'Sharma Dental', 'contact_name' => 'Ravi Sharma', 'website' => 'https://sharma.example.com',
+            'email' => 'ravi@example.com', 'phone' => '919800000001', 'industry' => 'Dental', 'address' => 'Shop 4',
+            'area' => 'Kothrud', 'city' => 'Pune City', 'landmark' => 'Near Bus Stand', 'district' => 'Pune District',
+            'state' => 'Maharashtra', 'pincode' => '411038', 'offer' => 'New website', 'link_url' => 'https://1.1.1.1/demo',
+        ];
+        $answers = ['offer' => 'Answer one', 'serve' => 'Answer two', 'value' => 'Answer three', 'goal' => 'Answer four'];
+
+        $this->post('/admin/prospects', $details + [
+            'template_id' => SmartPageTemplate::firstOrFail()->id, 'personalized_message' => 'Hello message',
+            'answers' => $answers, 'essentials_price' => 15111, 'plus_price' => 25222,
+            'html_page' => UploadedFile::fake()->createWithContent('demo.html', '<!DOCTYPE html><html><body>Demo</body></html>'),
+        ])->assertSessionHasNoErrors();
+
+        $prospect = Prospect::latest('id')->firstOrFail();
+
+        $edit = $this->get("/admin/prospects/{$prospect->id}/edit")->assertOk();
+        foreach ($details as $field => $value) {
+            $this->assertMatchesRegularExpression('~name="'.$field.'"[^>]*value="'.preg_quote($value, '~').'"~', $edit->getContent(), $field);
+        }
+        $edit->assertSee('href="'.$prospect->smartLink->htmlPageUrl().'"', false);
+
+        $content = $this->get("/admin/prospects/{$prospect->id}/page")->assertOk()
+            ->assertSee('Hello message')->assertSee('value="15111"', false)->assertSee('value="25222"', false);
+        foreach ($answers as $answer) {
+            $content->assertSee($answer);
+        }
+    }
+}

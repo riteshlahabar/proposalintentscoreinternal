@@ -78,7 +78,16 @@
                     <label class="form-label" for="html_page">Upload HTML page</label>
                     <input class="form-control @error('html_page') is-invalid @enderror" type="file" id="html_page" name="html_page" accept=".html,.htm">
                     @error('html_page')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="stat-mini mt-1">{{ $page?->html_path ? 'A page is already uploaded. Choose a file only to replace it.' : 'One .html file, up to 5 MB, with its CSS and images inside it.' }}</div>
+                    @if($page?->html_path)
+                        @php($htmlUrl = $page->smartLink->htmlPageUrl())
+                        <div class="mt-2 d-flex align-items-center gap-2">
+                            <a class="text-break" href="{{ $htmlUrl }}" target="_blank" rel="noopener">{{ $htmlUrl }}</a>
+                            <button type="button" class="action-btn flex-shrink-0" title="Copy link" aria-label="Copy link" data-copy="{{ $htmlUrl }}"><i class="ri-file-copy-line"></i></button>
+                        </div>
+                        <div class="stat-mini mt-1">This page is uploaded. Choose a file only to replace it.</div>
+                    @else
+                        <div class="stat-mini mt-1">One .html file, up to 5 MB, with its CSS and images inside it.</div>
+                    @endif
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" for="link_url">Link</label>
