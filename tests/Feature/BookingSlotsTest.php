@@ -85,7 +85,7 @@ class BookingSlotsTest extends TestCase
 
         $this->get($this->page->smartLink->publicUrl())->assertOk()
             ->assertSee("LET'S TALK · 30 MINUTES", false)->assertSee('Choose a weekday and time')
-            ->assertSee('Available meeting hours: Monday to Friday, 11:00 AM–6:00 PM. Each discussion is 30 minutes.');
+            ->assertDontSee('Available meeting hours');
         $this->get(self::URL)->assertOk()->assertSee('name="start" value="11:00"', false)->assertSee('<span>11:00 AM</span>', false)->assertSee('<span>No break</span>', false)->assertSee('value="5" checked', false)->assertDontSee('value="6" checked', false);
     }
 
@@ -178,7 +178,6 @@ class BookingSlotsTest extends TestCase
 
         $html = $this->get($this->page->smartLink->publicUrl())->assertOk()
             ->assertSee('45 MINUTES')->assertSee('Choose a date and time')
-            ->assertSee('Monday, Wednesday and Saturday, 11:00 AM–6:00 PM (break 1:15 PM–2:00 PM). Each discussion is 45 minutes.')
             ->getContent();
         preg_match('/data-booking="([^"]*)"/', $html, $match);
         $popup = json_decode(html_entity_decode($match[1]), true);

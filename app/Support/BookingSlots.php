@@ -121,28 +121,6 @@ class BookingSlots
         return max($settings['days']) <= 5 ? 'weekday' : 'date';
     }
 
-    /** "Monday to Friday, 11:00 AM–6:00 PM", with the break when there is one. */
-    public static function hoursText(array $settings): string
-    {
-        $text = self::daysText($settings['days']).', '.self::range($settings['start'], $settings['end']);
-
-        return $settings['break_start'] ? $text.' (break '.self::range($settings['break_start'], $settings['break_end']).')' : $text;
-    }
-
-    /** @param  list<int>  $days  in order */
-    private static function daysText(array $days): string
-    {
-        $names = array_map(fn (int $day) => self::DAYS[$day], $days);
-
-        if (count($days) > 2 && end($days) - $days[0] === count($days) - 1) {
-            return $names[0].' to '.end($names);
-        }
-
-        $last = array_pop($names);
-
-        return $names ? implode(', ', $names).' and '.$last : $last;
-    }
-
     /**
      * Slots run from the start time, and again from the end of the break.
      *
@@ -164,11 +142,6 @@ class BookingSlots
         }
 
         return $slots;
-    }
-
-    private static function range(string $from, string $to): string
-    {
-        return self::label(self::minutes($from)).'–'.self::label(self::minutes($to));
     }
 
     private static function minutes(string $time): int

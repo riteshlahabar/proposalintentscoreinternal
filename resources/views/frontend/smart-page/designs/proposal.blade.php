@@ -84,7 +84,7 @@
   <div class="booking-head"><div><div class="kicker">LET'S TALK · {{ $booking['length'] }} MINUTES</div><h2 id="bookingTitle">Book an online discussion</h2><p class="sub" style="margin:0">Choose a {{ \App\Support\BookingSlots::dayWord($booking) }} and time, then leave just your name and WhatsApp number.</p></div><button class="booking-close" type="button" aria-label="Close booking" id="bookingClose">×</button></div>
   <div class="booking-grid">
    <div><label class="booking-label">1. SELECT A DATE</label><div class="booking-month"><button type="button" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button type="button" id="nextMonth" aria-label="Next month">›</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
-   <div><label class="booking-label">2. SELECT A TIME · IST</label><div class="slot-list" id="slotList"></div><p class="booking-note">Available meeting hours: {{ \App\Support\BookingSlots::hoursText($booking) }}. Each discussion is {{ $booking['length'] }} minutes.</p></div>
+   <div><label class="booking-label">2. SELECT A TIME · IST</label><div class="slot-list" id="slotList"></div></div>
   </div>
   <form id="bookingForm"><div class="booking-fields"><input class="full" name="name" placeholder="Your name" autocomplete="name" required><input class="full" name="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp number (with country code)" autocomplete="tel" required pattern="[+0-9 ()-]{8,20}" title="Enter a valid WhatsApp number"></div><button class="booking-submit" type="submit">Confirm slot &amp; add to calendar ↗</button></form>
   <div class="booking-status" id="bookingStatus" role="status"></div>
