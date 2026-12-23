@@ -32,7 +32,7 @@ class RoleManagementTest extends TestCase
 
     public function test_role_is_created_and_edited_and_keeps_its_slug(): void
     {
-        $this->get('/admin/roles/create')->assertOk()->assertSee('Smart Links (select all)')->assertSee('Instagram Session')->assertDontSee('value="roles"', false);
+        $this->get('/admin/roles/create')->assertOk()->assertSee('Smart Links (select all)')->assertSee('Booking Slots')->assertDontSee('value="roles"', false);
         $this->post('/admin/roles', ['name' => 'Front Desk', 'status' => 'active', 'menus' => ['bookings', 'templates'], 'slug' => 'admin'])
             ->assertSessionHasNoErrors()->assertRedirect('/admin/roles');
 

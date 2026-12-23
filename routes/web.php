@@ -109,8 +109,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:20
     Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
     Route::get('settings/booking-slots', [BookingSlotsController::class, 'edit'])->name('settings.booking-slots');
     Route::put('settings/booking-slots', [BookingSlotsController::class, 'update'])->name('settings.booking-slots.update');
-    Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
-    Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
+    // Switched off for now, together with its menu in AdminMenu.
+    // Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
+    // Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
 });
 
 /*

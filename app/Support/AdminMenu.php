@@ -100,11 +100,12 @@ class AdminMenu
             'route' => 'admin.settings.booking-slots',
             'routes' => ['admin.settings.booking-slots', 'admin.settings.booking-slots.update'],
         ],
-        'instagram' => [
-            'group' => 'administration', 'label' => 'Instagram Session', 'icon' => 'ri-instagram-line',
-            'route' => 'admin.instagram.settings',
-            'routes' => ['admin.instagram.settings', 'admin.instagram.settings.update'],
-        ],
+        // Switched off for now. To bring it back, uncomment this and its two routes in routes/web.php.
+        // 'instagram' => [
+        //     'group' => 'administration', 'label' => 'Instagram Session', 'icon' => 'ri-instagram-line',
+        //     'route' => 'admin.instagram.settings',
+        //     'routes' => ['admin.instagram.settings', 'admin.instagram.settings.update'],
+        // ],
     ];
 
     /** Menus that can be ticked for a role: key => item. */

@@ -44,7 +44,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 - `SmartLinkRepository` — query for All Smart Links (`/admin/smart-links`), the only place with Edit Details, Edit Page Content and Delete. My Prospects is for activity and intent score
 - Client address: `Prospect::ADDRESS_FIELDS` (address, area, city, landmark, district, state, pincode), which replaced `location`
 - `prospects.offer` has no form input any more; saved values still show on All Smart Links and the prospect page
-- Website and Instagram audits were removed from the prospect page; their saved rows stay in the database
+- Website and Instagram audits were removed from the prospect page; their saved rows stay in the database. The Instagram Session page is switched off for now (commented in `AdminMenu` and `routes/web.php`)
 - `CsvService` — reusable streaming import/export
 - `AnalyticsService` — event/session tracking + scoring
 - `PresentationBuilderService` — public token/reference + default sections

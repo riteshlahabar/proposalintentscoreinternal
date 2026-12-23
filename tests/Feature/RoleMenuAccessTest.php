@@ -109,7 +109,7 @@ class RoleMenuAccessTest extends TestCase
             $this->get('/admin'.$url)->assertOk();
         }
         $this->put("/admin/prospects/{$prospect->id}/status", ['status' => 'won'])->assertSessionHasNoErrors()->assertRedirect();
-        foreach (['/smart-dashboard', '/intent-settings', '/users', '/roles', '/settings', '/settings/whatsapp', '/instagram-settings'] as $url) {
+        foreach (['/smart-dashboard', '/intent-settings', '/users', '/roles', '/settings', '/settings/whatsapp', '/settings/booking-slots'] as $url) {
             $this->get('/admin'.$url)->assertForbidden();
         }
         $this->delete("/admin/prospects/{$prospect->id}")->assertRedirect('/admin/smart-links');
@@ -122,7 +122,7 @@ class RoleMenuAccessTest extends TestCase
         $this->assertSame([
             'Dashboard', 'My Prospects', 'All Smart Links', 'Create Smart Link', 'Client Meetings', 'Smart Templates',
             'Smart Links Overview', 'Intent Scoring', 'Sales Team', 'Roles', 'Company Settings', 'WhatsApp Scan QR',
-            'Client Review', 'Booking Slots', 'Instagram Session',
+            'Client Review', 'Booking Slots',
         ], $this->sidebar());
         $this->get('/admin/search?q=zz')->assertDontSee('<a class="active"', false);
         $this->get('/admin/roles')->assertSee('<a class="active" href="'.route('admin.roles.index').'">', false);
