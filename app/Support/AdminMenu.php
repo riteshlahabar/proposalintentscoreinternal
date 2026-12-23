@@ -82,7 +82,7 @@ class AdminMenu
         'whatsapp' => [
             'group' => 'administration', 'sub' => 'settings', 'label' => 'WhatsApp Scan QR', 'icon' => 'ri-qr-code-line',
             'route' => 'admin.settings.whatsapp',
-            'routes' => ['admin.settings.whatsapp', 'admin.whatsapp.connection', 'admin.whatsapp.restart', 'admin.whatsapp.logout'],
+            'routes' => ['admin.settings.whatsapp', 'admin.settings.whatsapp.update', 'admin.whatsapp.connection', 'admin.whatsapp.restart', 'admin.whatsapp.logout'],
         ],
         'why-choose-us' => [
             'group' => 'administration', 'sub' => 'settings', 'label' => 'Why Choose Us Page', 'icon' => 'ri-award-line',

@@ -5,6 +5,7 @@ namespace App\Services\SmartLink;
 use App\Models\Setting\Setting;
 use App\Models\SmartLink\SmartBooking;
 use App\Services\Common\WhatsAppService;
+use App\Support\BookingMessages;
 use Throwable;
 
 /** WhatsApp messages for a new booking: one to the client, one to our own number. */
@@ -16,13 +17,10 @@ class BookingNotifier
 
     public function notify(SmartBooking $booking): void
     {
-        $company = Setting::where('key', 'company_name')->value('value') ?: 'Turnkey Infotech';
-        $when = $booking->starts_at->format('d/m/Y h:i A');
+        $this->send($booking->whatsapp, BookingMessages::render(BookingMessages::CLIENT, $booking));
 
-        $this->send($booking->whatsapp, "Hello {$booking->name},\n\nYour online meeting with {$company} is booked for {$when} IST.\n\nWe will share the meeting link before the meeting.");
-
-        if ($alertNumber = Setting::where('key', 'booking_alert_whatsapp')->value('value')) {
-            $this->send($alertNumber, "New meeting booked\n\nBusiness: {$booking->prospect->business_name}\nName: {$booking->name}\nWhatsApp: {$booking->whatsapp}\nDate and time: {$when} IST");
+        if ($alertNumber = Setting::value(BookingMessages::ALERT_NUMBER)) {
+            $this->send($alertNumber, BookingMessages::render(BookingMessages::ALERT, $booking));
         }
     }
 
