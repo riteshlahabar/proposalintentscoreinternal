@@ -3,7 +3,9 @@
 @section('page_title','All Smart Links')
 @section('page_subtitle','Every Smart Link with its details. Edit the details or the page content from here.')
 @section('page_actions')
+@if(auth()->user()->canOpen('admin.prospects.create'))
 <a class="btn btn-primary" href="{{ route('admin.prospects.create') }}"><i class="ri-add-line me-1"></i>Create Smart Link</a>
+@endif
 @endsection
 
 @php

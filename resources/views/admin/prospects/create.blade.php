@@ -3,7 +3,9 @@
 @section('page_title',$prospect->exists?'Edit Details':'Create Smart Link')
 @section('page_subtitle','One form creates the prospect, the Smart Page and a unique Smart Link.')
 @section('page_actions')
+@if(auth()->user()->canOpen('admin.smart-links.index'))
 <a class="btn btn-light border" href="{{ route('admin.smart-links.index') }}"><i class="ri-arrow-left-line me-1"></i>Back</a>
+@endif
 @endsection
 
 @section('content')
@@ -37,7 +39,7 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label">Salesperson</label>
-                    <select class="form-select" name="salesperson_id" @disabled(auth()->user()->role==='salesperson')>
+                    <select class="form-select" name="salesperson_id" @disabled(!auth()->user()->isAdmin())>
                         <option value="">Me ({{ auth()->user()->name }})</option>
                         @foreach($users as $u)<option value="{{ $u->id }}" @selected(old('salesperson_id',$prospect->salesperson_id)==$u->id)>{{ $u->name }}</option>@endforeach
                     </select>

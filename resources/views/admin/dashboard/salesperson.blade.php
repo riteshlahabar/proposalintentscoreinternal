@@ -3,7 +3,9 @@
 @section('page_title','Dashboard')
 @section('page_subtitle','Your prospects, alerts and recent activity at a glance.')
 @section('page_actions')
+@if(auth()->user()->canOpen('admin.prospects.create'))
 <a class="btn btn-primary" href="{{ route('admin.prospects.create') }}"><i class="ri-add-line me-1"></i>Create Smart Link</a>
+@endif
 @endsection
 
 @php
@@ -63,7 +65,7 @@
                         @if($alert->prospect)
                         <div class="timeline-item">
                             <div class="timeline-time">Score {{ $alert->score }}</div>
-                            <div class="timeline-title"><a href="{{ route('admin.prospects.show',$alert->prospect) }}">{{ $alert->prospect->business_name }}</a></div>
+                            <div class="timeline-title">@if(auth()->user()->canOpen('admin.prospects.show'))<a href="{{ route('admin.prospects.show',$alert->prospect) }}">{{ $alert->prospect->business_name }}</a>@else{{ $alert->prospect->business_name }}@endif</div>
                         </div>
                         @endif
                     @empty

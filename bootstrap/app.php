@@ -7,7 +7,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
-        $middleware->alias(['role'=>\App\Http\Middleware\EnsureAdminRole::class]);
+        $middleware->alias(['menu'=>\App\Http\Middleware\EnsureMenuAccess::class]);
         // The local Instagram worker posts with a shared secret, not a browser session,
         // so it has no CSRF token to send.
         $middleware->validateCsrfTokens(except: ['api/instagram/*']);

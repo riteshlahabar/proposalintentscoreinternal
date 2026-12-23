@@ -8,7 +8,7 @@ class ClientReviewRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return (bool) $this->user()?->canOpen($this->route()?->getName());
     }
 
     public function rules(): array

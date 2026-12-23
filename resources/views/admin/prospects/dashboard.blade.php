@@ -1,9 +1,11 @@
 @extends('admin.layouts.app')
 @section('title','Smart Links Overview')
 @section('page_title','Smart Links Overview')
-@section('page_subtitle','Everything happening across all prospects and Smart Pages.')
+@section('page_subtitle',auth()->user()->isAdmin()?'Everything happening across all prospects and Smart Pages.':'Everything happening across your prospects and Smart Pages.')
 @section('page_actions')
+@if(auth()->user()->canOpen('admin.prospects.create'))
 <a class="btn btn-primary" href="{{ route('admin.prospects.create') }}"><i class="ri-add-line me-1"></i>Create Smart Link</a>
+@endif
 @endsection
 
 @section('content')
@@ -40,7 +42,7 @@
                             <td>{{ $row->prospect->salesperson?->name ?: '—' }}</td>
                             <td><span class="badge-soft {{ $row->badgeClass() }}">{{ $row->intent_level }}</span></td>
                             <td class="fw-bold">{{ $row->score }}</td>
-                            <td class="text-end"><a class="action-btn" href="{{ route('admin.prospects.show',$row->prospect) }}"><i class="ri-arrow-right-line"></i></a></td>
+                            <td class="text-end">@if(auth()->user()->canOpen('admin.prospects.show'))<a class="action-btn" href="{{ route('admin.prospects.show',$row->prospect) }}"><i class="ri-arrow-right-line"></i></a>@endif</td>
                         </tr>
                         @endif
                     @empty
@@ -59,7 +61,7 @@
                     <tbody>
                     @forelse($salespeople as $row)
                         <tr>
-                            <td><strong>{{ $row->name }}</strong><div class="stat-mini">{{ ucwords(str_replace('_',' ',$row->role)) }}</div></td>
+                            <td><strong>{{ $row->name }}</strong><div class="stat-mini">{{ $row->role }}</div></td>
                             <td>{{ $row->prospects }}</td>
                             <td>{{ $row->visits }}</td>
                             <td class="fw-bold">{{ $row->high_intent }}</td>

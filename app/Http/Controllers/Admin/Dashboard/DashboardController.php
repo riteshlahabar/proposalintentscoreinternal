@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\SmartLink\IntentScore;
 use App\Models\SmartLink\Prospect;
 use App\Models\SmartLink\SalesActivity;
@@ -42,7 +43,7 @@ class DashboardController extends Controller
             'unseen_alerts' => IntentScore::where('intent_level', 'HIGH INTENT')->where('alert_seen', false)->count(),
         ];
 
-        $leaderboard = User::where('role', 'salesperson')
+        $leaderboard = User::where('role', '!=', Role::ADMIN)
             ->orderBy('name')
             ->get()
             ->map(function (User $user) {

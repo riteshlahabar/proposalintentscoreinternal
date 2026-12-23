@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,11 +28,11 @@ class LoginController extends Controller
             'remember' => ['nullable', 'boolean'],
         ]);
 
-        $authenticated = Auth::attempt([
+        $authenticated = Auth::attemptWhen([
             'email' => $credentials['email'],
             'password' => $credentials['password'],
             'status' => 'active',
-        ], (bool) ($credentials['remember'] ?? false));
+        ], fn (User $user) => $user->hasPortalAccess(), (bool) ($credentials['remember'] ?? false));
 
         if ($authenticated) {
             $request->session()->regenerate();

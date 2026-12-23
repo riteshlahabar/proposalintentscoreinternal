@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\User\RoleController;
+use App\Http\Controllers\Admin\User\RoleTransferController;
 use App\Http\Controllers\Admin\User\UserController;
 use App\Http\Controllers\Admin\Setting\SettingController;
 use App\Http\Controllers\Admin\Search\SearchController;
@@ -47,7 +49,8 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:6
 Route::get('/why-choose-us', WhyChooseUsPageController::class)->name('why-choose-us');
 Route::get('/s/{slug}', [PublicSmartPageController::class, 'legacy'])->name('smart.page.legacy');
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesperson', 'throttle:200,1'])->group(function () {
+// 'menu' checks the user's role: every route name here must be listed in App\Support\AdminMenu.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'menu', 'throttle:200,1'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->name('search');
@@ -71,25 +74,29 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
     Route::get('smart-templates', [SmartTemplateController::class, 'index'])->name('templates.index');
     Route::get('smart-templates/{template}/preview', [SmartTemplateController::class, 'preview'])->name('templates.preview');
 
-    Route::middleware('role:admin')->group(function () {
-        Route::get('smart-dashboard', [SmartDashboardController::class, 'index'])->name('smart.dashboard');
-        Route::get('intent-settings', [IntentSettingController::class, 'index'])->name('intent.settings');
-        Route::put('intent-settings', [IntentSettingController::class, 'update'])->name('intent.settings.update');
+    Route::get('smart-dashboard', [SmartDashboardController::class, 'index'])->name('smart.dashboard');
+    Route::get('intent-settings', [IntentSettingController::class, 'index'])->name('intent.settings');
+    Route::put('intent-settings', [IntentSettingController::class, 'update'])->name('intent.settings.update');
 
-        Route::resource('users', UserController::class)->except('show');
-        Route::post('users/import', [UserController::class, 'import'])->name('users.import');
-        Route::get('users-export', [UserController::class, 'export'])->name('users.export');
-        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
-        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
-        Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
-        Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
-        Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
-        Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
-        Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
-        Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
-        Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
-        Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
-    });
+    Route::resource('users', UserController::class)->except('show');
+    Route::post('users/import', [UserController::class, 'import'])->name('users.import');
+    Route::get('users-export', [UserController::class, 'export'])->name('users.export');
+
+    Route::resource('roles', RoleController::class)->except('show');
+    Route::put('roles/{role}/status', [RoleController::class, 'updateStatus'])->name('roles.status');
+    Route::post('roles/import', [RoleTransferController::class, 'import'])->name('roles.import');
+    Route::get('roles-export', [RoleTransferController::class, 'export'])->name('roles.export');
+
+    Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
+    Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
+    Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
+    Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
+    Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
+    Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
+    Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
+    Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
 });
 
 /*

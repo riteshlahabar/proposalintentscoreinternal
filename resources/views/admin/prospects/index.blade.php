@@ -3,7 +3,9 @@
 @section('page_title','My Prospects')
 @section('page_subtitle','Prospects ranked by what they actually did on their Smart Page.')
 @section('page_actions')
+@if(auth()->user()->canOpen('admin.prospects.create'))
 <a class="btn btn-primary" href="{{ route('admin.prospects.create') }}"><i class="ri-add-line me-1"></i>Create Smart Link</a>
+@endif
 @endsection
 
 @section('content')

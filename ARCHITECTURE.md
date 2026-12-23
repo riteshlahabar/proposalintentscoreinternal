@@ -29,6 +29,8 @@ WhatsApp private link
 Controllers are split by module. Models are split by business domain. Views are split by module. Shared behavior is kept in services/components rather than copied into controllers.
 
 - `AccessService` — salesperson ownership enforcement
+- Roles: `roles` table (name, slug, `menus`, status); `users.role` holds the slug. `App\Support\AdminMenu` is the single list of menus and their route names, read by the sidebar, the role form and the `menu` middleware (`EnsureMenuAccess`). A new admin route must be added there, otherwise only admins can open it. `admin` always has every menu and cannot be changed; the Roles page is admin only. Menus decide which pages open; which records a non-admin sees is still ownership (`AccessService`, policies), also on Smart Links Overview
+- `RoleAssignmentService` — which users a person may manage and which roles they may give; a non-admin never reaches an admin or menus they do not have
 - `UploadService` — sanitized `public/upload` storage
 - Smart Page design: one template, `designs/proposal.blade.php` (assets in `public/smart-templates/proposal`). Dynamic: business, company, contact name, date, reference, website demo, the four answers, the opportunity text (`opportunity`), two prices, footer menu. The rest is static text. Section links scroll without changing the URL. Header and footer show `logo.webp`
 - `SmartPagePreviewService` — HTML page (private storage, served sandboxed at `/{link}/{business-name}/website-demo`; the older `/{link}/html/view` redirects) or link shown in the website demo; one is required and the HTML page wins. `LinkEmbedChecker` decides if a link can show inside the page

@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Admin\User;
 
+use App\Actions\User\ImportUsers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Repositories\User\RoleRepository;
 use App\Services\Common\UploadService;
 use App\Services\ImportExport\CsvService;
+use App\Services\User\RoleAssignmentService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -18,24 +20,32 @@ class UserController extends Controller
     public function __construct(
         private readonly CsvService $csv,
         private readonly UploadService $upload,
+        private readonly RoleAssignmentService $roleAssignment,
     ) {
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, RoleRepository $roles): View
     {
         $users = $this->filteredQuery($request)
+            ->with('roleRecord')
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', [
+            'users' => $users,
+            'roles' => $roles->all(),
+            'manageable' => $users->getCollection()
+                ->filter(fn (User $user) => $this->roleAssignment->canManage($request->user(), $user))
+                ->pluck('id'),
+        ]);
     }
 
     public function create(): View
     {
         return view('admin.users.form', [
             'user' => new User,
-            'roles' => $this->assignableRoles(),
+            'roles' => $this->roleAssignment->assignableRoles(auth()->user()),
         ]);
     }
 
@@ -57,14 +67,17 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        $this->authorizeManage($user);
+
         return view('admin.users.form', [
             'user' => $user,
-            'roles' => $this->assignableRoles($user),
+            'roles' => $this->roleAssignment->assignableRoles(auth()->user(), $user),
         ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->authorizeManage($user);
         $data = $this->validateData($request, $user);
 
         if ($user->id === auth()->id() && ($data['status'] ?? 'active') !== 'active') {
@@ -88,6 +101,7 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        $this->authorizeManage($user);
         abort_if($user->id === auth()->id(), 422, 'You cannot delete your own account.');
 
         $this->upload->delete($user->photo);
@@ -113,47 +127,10 @@ class UserController extends Controller
         );
     }
 
-    public function import(Request $request): RedirectResponse
+    public function import(Request $request, ImportUsers $import): RedirectResponse
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
-        $count = 0;
-
-        foreach ($this->csv->read($request->file('file')) as $row) {
-            if (empty($row['email']) || empty($row['name'])) {
-                continue;
-            }
-
-            $email = mb_substr(trim((string) $row['email']), 0, 180);
-            if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                continue;
-            }
-
-            $user = User::firstOrNew(['email' => $email]);
-
-            $requestedRole = $row['role'] ?? 'salesperson';
-            $role = in_array($requestedRole, $this->assignableRoles($user), true)
-                ? $requestedRole
-                : 'salesperson';
-
-            $status = $user->exists && in_array($row['status'] ?? $user->status, ['active', 'inactive'], true)
-                ? ($row['status'] ?? $user->status)
-                : 'inactive';
-
-            $user->fill([
-                'name' => mb_substr($row['name'], 0, 180),
-                'phone' => isset($row['phone']) ? mb_substr($row['phone'], 0, 30) : null,
-                'role' => $role,
-                'status' => $status,
-            ]);
-
-            if (! $user->exists) {
-                // Newly imported accounts remain inactive until an admin sets a password manually.
-                $user->password = Str::random(40);
-            }
-
-            $user->save();
-            $count++;
-        }
+        $count = $import->handle($this->csv->read($request->file('file')), $request->user());
 
         return back()->with(
             'success',
@@ -193,14 +170,15 @@ class UserController extends Controller
                 Rule::unique('users', 'email')->ignore($user?->id),
             ],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', Rule::in($this->assignableRoles($user))],
+            'role' => ['required', 'string', Rule::in($this->roleAssignment->assignableRoles(auth()->user(), $user)->pluck('slug'))],
             'status' => ['required', 'in:active,inactive'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
     }
 
-    private function assignableRoles(?User $user = null): array
+    /** Stops a non-admin from reaching an admin or a user with more menus than they have. */
+    private function authorizeManage(User $user): void
     {
-        return ['admin', 'salesperson'];
+        abort_unless($this->roleAssignment->canManage(auth()->user(), $user), 403);
     }
 }

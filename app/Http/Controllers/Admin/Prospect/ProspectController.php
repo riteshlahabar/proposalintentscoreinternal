@@ -110,6 +110,11 @@ class ProspectController extends Controller
 
         $this->intentScore->recalculate($prospect);
 
+        if (! $request->user()->canOpen('admin.prospects.show')) {
+            return redirect()->route('admin.prospects.create')
+                ->with('success', 'Smart Link created. Copy the link and send it to your prospect: '.$prospect->smartLink()->firstOrFail()->publicUrl());
+        }
+
         return redirect()->route('admin.prospects.show', $prospect)
             ->with('success', 'Smart Link created. Copy the link and send it to your prospect.');
     }
@@ -168,12 +173,13 @@ class ProspectController extends Controller
         return redirect()->route('admin.smart-links.index')->with('success', 'Details updated.');
     }
 
-    public function destroy(Prospect $prospect)
+    public function destroy(Request $request, Prospect $prospect)
     {
         $this->authorize('delete', $prospect);
         $prospect->delete();
 
-        return redirect()->route('admin.smart-links.index')->with('success', 'Smart Link moved to trash.');
+        return redirect()->route($request->user()->canOpen('admin.smart-links.index') ? 'admin.smart-links.index' : 'admin.prospects.index')
+            ->with('success', 'Smart Link moved to trash.');
     }
 
     /** Sales status dropdown on the detail screen (PDF section 13). */
