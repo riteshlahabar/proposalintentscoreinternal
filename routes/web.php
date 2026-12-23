@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
 use App\Http\Controllers\Admin\Prospect\IntentSettingController;
 use App\Http\Controllers\Admin\Setting\InstagramSettingController;
 use App\Http\Controllers\Admin\Setting\WhatsAppConnectionController;
+use App\Http\Controllers\Admin\Setting\ClientReviewController;
 use App\Http\Controllers\Admin\Setting\WhyChooseUsController;
 use App\Http\Controllers\Api\InstagramWorkerController;
 
@@ -84,6 +85,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
         Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
         Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
         Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
+        Route::get('settings/client-review', [ClientReviewController::class, 'edit'])->name('settings.client-review');
+        Route::put('settings/client-review', [ClientReviewController::class, 'update'])->name('settings.client-review.update');
         Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
         Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
     });
