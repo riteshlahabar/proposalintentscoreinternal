@@ -43,7 +43,10 @@ class SmartPagePreviewTest extends TestCase
 
         $page = SmartPage::latest('id')->firstOrFail();
         $this->assertTrue($page->link_embeddable);
-        $url = route('smart.html', $page->smart_link_id);
+        $url = $page->smartLink->htmlPageUrl();
+        $this->assertStringEndsWith('/'.$page->smart_link_id.'/bark-bath/website-demo', $url);
+        $this->get('/'.$page->smart_link_id.'/html/view')->assertRedirect($url);
+        $this->get('/'.$page->smart_link_id.'/old-name/website-demo')->assertRedirect($url);
         $response = $this->get($url)->assertOk()->assertSee('<h1>Demo</h1>', false);
         $csp = $response->headers->get('Content-Security-Policy');
         $this->assertStringStartsWith('sandbox', $csp);

@@ -96,8 +96,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
 Route::get('/{link}/{name}', [PublicSmartPageController::class, 'show'])
     ->whereNumber('link')->name('smart.page');
 
-Route::get('/{link}/html/view', HtmlPageController::class)
+Route::get('/{link}/{name}/website-demo', [HtmlPageController::class, 'show'])
     ->whereNumber('link')->name('smart.html');
+
+Route::get('/{link}/html/view', [HtmlPageController::class, 'legacy'])
+    ->whereNumber('link')->name('smart.html.legacy');
 
 Route::post('/{link}/book', BookingController::class)
     ->whereNumber('link')->middleware('throttle:10,10,booking')->name('smart.book');

@@ -36,6 +36,12 @@ class SmartLinkModel extends Model
         return url('/'.$this->id.'/'.$this->nameSlug());
     }
 
+    /** Address of the uploaded HTML page: /{id}/{business-name}/website-demo. */
+    public function htmlPageUrl(): string
+    {
+        return route('smart.html', ['link' => $this->id, 'name' => $this->nameSlug()]);
+    }
+
     /** Business name reduced to a URL segment: "Bark & Bath" => "bark-bath". */
     public function nameSlug(): string
     {

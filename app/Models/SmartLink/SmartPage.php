@@ -65,7 +65,7 @@ class SmartPage extends Model
     /** The uploaded HTML page wins; the link is used when no page was uploaded. */
     public function demoUrl(): ?string
     {
-        return $this->html_path ? route('smart.html', $this->smart_link_id) : $this->link_url;
+        return $this->html_path ? $this->smartLink->htmlPageUrl() : $this->link_url;
     }
 
     public function demoCanBeEmbedded(): bool
