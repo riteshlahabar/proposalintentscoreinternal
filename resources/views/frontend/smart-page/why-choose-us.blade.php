@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="@assetv('images/Groomer-Favicon.png')" type="image/png">
+<link rel="icon" href="@assetv('images/turnkey-favicon.png')" type="image/png">
 <title>Why Choose Us | {{ $company }}</title>
 <link rel="stylesheet" href="@assetv('smart-templates/proposal/proposal.css')">
 </head>
