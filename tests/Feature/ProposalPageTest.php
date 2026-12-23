@@ -89,6 +89,19 @@ class ProposalPageTest extends TestCase
         $this->get('/admin/smart-templates/'.$this->page->template_id.'/preview')->assertOk()->assertSee('Sample Business');
     }
 
+    public function test_contact_name_is_escaped_and_hidden_when_empty(): void
+    {
+        $public = $this->page->smartLink->publicUrl();
+        $prospect = \App\Models\SmartLink\Prospect::findOrFail($this->page->prospect_id);
+
+        $prospect->update(['contact_name' => 'Ravi <b>Sharma</b>']);
+        $this->get($public)->assertOk()->assertSee('Ravi <b>Sharma</b>')->assertSee('Contact person')
+            ->assertDontSee('Digital experience partner');
+
+        $prospect->update(['contact_name' => null]);
+        $this->get($public)->assertOk()->assertDontSee('Contact person');
+    }
+
     public function test_booking_is_saved_and_both_numbers_get_a_message(): void
     {
         config(['services.whatsapp' => ['base_url' => 'https://wa.test', 'key' => 'test-key']]);
