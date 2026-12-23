@@ -25,7 +25,13 @@ class ProspectRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:180'],
             'phone' => ['nullable', 'string', 'max:30'],
             'industry' => ['nullable', 'string', 'max:120'],
-            'location' => ['nullable', 'string', 'max:150'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'area' => ['nullable', 'string', 'max:150'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'landmark' => ['nullable', 'string', 'max:150'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'pincode' => ['nullable', 'digits:6'],
             'offer' => ['nullable', 'string', 'max:200'],
             'personalized_message' => ['nullable', 'string', 'max:5000'],
             'salesperson_id' => ['nullable', 'exists:users,id'],
@@ -43,12 +49,13 @@ class ProspectRequest extends FormRequest
 
     public function attributes(): array
     {
-        return SmartPageContentRequest::contentLabels();
+        return SmartPageContentRequest::contentLabels() + Prospect::ADDRESS_FIELDS;
     }
 
     public function messages(): array
     {
         return [
+            'pincode.digits' => 'Pincode must be 6 digits.',
             'html_page.required' => 'Upload an HTML page or enter a link.',
             'html_page.uploaded' => 'The HTML page could not be uploaded. It may be larger than the server allows.',
             'html_page.extensions' => 'Upload an .html or .htm file.',

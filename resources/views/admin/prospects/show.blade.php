@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('title',$prospect->business_name)
 @section('page_title',$prospect->business_name)
-@section('page_subtitle',collect([$prospect->industry,$prospect->location])->filter()->join(' · ') ?: 'Prospect detail')
+@section('page_subtitle',collect([$prospect->industry,$prospect->fullAddress()])->filter()->join(' · ') ?: 'Prospect detail')
 @section('page_actions')
 <div class="toolbar-actions">
     <a class="btn btn-light border" href="{{ route('admin.prospects.index') }}"><i class="ri-arrow-left-line me-1"></i>Back</a>

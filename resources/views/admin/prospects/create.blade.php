@@ -22,7 +22,13 @@
                 <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="{{ old('email',$prospect->email) }}"></div>
                 <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ old('phone',$prospect->phone) }}" placeholder="Country code + number"></div>
                 <div class="col-md-6"><label class="form-label">Industry</label><input class="form-control" name="industry" value="{{ old('industry',$prospect->industry) }}" placeholder="Pet Grooming"></div>
-                <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ old('location',$prospect->location) }}" placeholder="City, State"></div>
+                @foreach(\App\Models\SmartLink\Prospect::ADDRESS_FIELDS as $field => $label)
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ $field }}">{{ $label }}</label>
+                    <input class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}" value="{{ old($field,$prospect->$field) }}" @if($field==='pincode') inputmode="numeric" maxlength="6" @endif>
+                    @error($field)<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                @endforeach
             </div>
         </div>
 

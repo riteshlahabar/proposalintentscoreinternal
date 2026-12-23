@@ -18,6 +18,7 @@ use App\Services\SmartLink\PageSpeedInsightsService;
 use App\Services\SmartLink\SmartLinkService;
 use App\Services\SmartLink\SmartPagePreviewService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Throwable;
 
@@ -103,7 +104,7 @@ class ProspectController extends Controller
             'email' => $data['email'] ?? null,
             'phone' => $data['phone'] ?? null,
             'industry' => $data['industry'] ?? null,
-            'location' => $data['location'] ?? null,
+            ...Arr::only($data, array_keys(Prospect::ADDRESS_FIELDS)),
             'offer' => $data['offer'] ?? null,
             'salesperson_id' => $this->access->enforceOwner($data['salesperson_id'] ?? null) ?: auth()->id(),
             'status' => 'new',
@@ -267,7 +268,7 @@ class ProspectController extends Controller
             'email' => $data['email'] ?? null,
             'phone' => $data['phone'] ?? null,
             'industry' => $data['industry'] ?? null,
-            'location' => $data['location'] ?? null,
+            ...Arr::only($data, array_keys(Prospect::ADDRESS_FIELDS)),
             'offer' => $data['offer'] ?? null,
             'salesperson_id' => $this->access->enforceOwner($data['salesperson_id'] ?? null) ?: $prospect->salesperson_id,
         ]);

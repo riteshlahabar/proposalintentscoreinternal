@@ -15,10 +15,27 @@ class Prospect extends Model
 
     public const STATUSES = ['new', 'contacted', 'follow_up', 'meeting', 'won', 'lost'];
 
+    /** Standard address format, in display order. */
+    public const ADDRESS_FIELDS = [
+        'address' => 'Address',
+        'area' => 'Area / Locality',
+        'city' => 'City / Village',
+        'landmark' => 'Landmark',
+        'district' => 'District',
+        'state' => 'State',
+        'pincode' => 'Pincode',
+    ];
+
     protected $fillable = [
         'business_name', 'contact_name', 'website', 'email', 'phone',
-        'industry', 'location', 'offer', 'salesperson_id', 'status',
+        'industry', 'address', 'area', 'city', 'landmark', 'district', 'state', 'pincode',
+        'offer', 'salesperson_id', 'status',
     ];
+
+    public function fullAddress(): string
+    {
+        return implode(', ', array_filter($this->only(array_keys(self::ADDRESS_FIELDS)), 'filled'));
+    }
 
     public function salesperson(): BelongsTo
     {

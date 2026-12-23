@@ -9,7 +9,7 @@
 @php
 $columns = [
     'business_name' => 'Business name', 'contact_name' => 'Contact name', 'phone' => 'Phone', 'email' => 'Email',
-    'website' => 'Website', 'industry' => 'Industry', 'location' => 'Location', 'offer' => 'Offer',
+    'website' => 'Website', 'industry' => 'Industry', 'address' => 'Address', 'offer' => 'Offer',
     'salesperson' => 'Salesperson', 'template' => 'Template', '' => 'Smart link', ' ' => 'HTML page', '  ' => 'Added link',
     'page_status' => 'Page status', 'created_at' => 'Created date',
 ];
@@ -18,7 +18,7 @@ $columns = [
 @section('content')
 <form class="filter-panel" method="get">
     <div class="row g-2">
-        <div class="col-lg-6"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Search business, contact, phone, email, industry or location"></div>
+        <div class="col-lg-6"><input class="form-control" name="q" value="{{ request('q') }}" placeholder="Search business, contact, phone, email, industry or address"></div>
         <div class="col-lg-3 d-flex gap-1">
             <button class="btn btn-primary flex-fill">Search</button>
             <a class="btn btn-light border" href="{{ route('admin.smart-links.index') }}">Reset</a>
@@ -47,8 +47,8 @@ $columns = [
                 @php($url = $p->smartLink->publicUrl())
                 <tr>
                     <td class="fw-semibold">{{ $p->business_name }}</td>
-                    @foreach(['contact_name','phone','email','website','industry','location','offer'] as $field)
-                        <td title="{{ $p->$field }}">{{ $p->$field ?: '—' }}</td>
+                    @foreach([$p->contact_name, $p->phone, $p->email, $p->website, $p->industry, $p->fullAddress(), $p->offer] as $value)
+                        <td title="{{ $value }}">{{ $value ?: '—' }}</td>
                     @endforeach
                     <td>{{ $p->salesperson?->name ?: '—' }}</td>
                     <td>{{ $page?->template?->name ?: '—' }}</td>

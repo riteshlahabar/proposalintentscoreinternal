@@ -63,4 +63,21 @@ class SmartLinkListTest extends TestCase
         $this->get('/admin/smart-links')->assertOk()->assertSee('Seller Client')->assertDontSee('Admin Client');
         $this->delete('/admin/prospects/'.$other->id)->assertForbidden();
     }
+
+    public function test_address_is_saved_validated_and_searchable(): void
+    {
+        $this->seed();
+        $this->actingAs(User::firstOrFail());
+        $prospect = $this->createLink('Zed Salon');
+        $url = '/admin/prospects/'.$prospect->id;
+        $form = ['business_name' => 'Zed Salon', 'template_id' => SmartPageTemplate::firstOrFail()->id, 'link_url' => 'https://127.0.0.1'];
+        $address = ['address' => 'Shop 4', 'area' => 'Kothrud', 'city' => 'Pune', 'landmark' => 'Near Bus Stand', 'district' => 'Pune', 'state' => 'Maharashtra', 'pincode' => '411038'];
+
+        $this->put($url, $form + ['pincode' => '4110'])->assertSessionHasErrors('pincode');
+        $this->put($url, $form + $address)->assertSessionHasNoErrors();
+
+        $this->get($url.'/edit')->assertOk()->assertSee('Near Bus Stand');
+        $this->get('/admin/smart-links?q=Kothrud&sort=address')->assertOk()
+            ->assertSee('Shop 4, Kothrud, Pune, Near Bus Stand, Pune, Maharashtra, 411038');
+    }
 }

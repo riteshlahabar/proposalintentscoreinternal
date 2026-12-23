@@ -13,7 +13,7 @@ class SmartLinkRepository
 {
     private const OWN_COLUMNS = [
         'business_name', 'contact_name', 'phone', 'email', 'website',
-        'industry', 'location', 'offer', 'created_at',
+        'industry', 'address', 'offer', 'created_at',
     ];
 
     public function __construct(private AccessService $access)
@@ -28,7 +28,7 @@ class SmartLinkRepository
 
         if ($search = trim((string) $search)) {
             $query->where(function ($q) use ($search) {
-                foreach (['business_name', 'contact_name', 'phone', 'email', 'industry', 'location'] as $column) {
+                foreach (['business_name', 'contact_name', 'phone', 'email', 'industry', 'address', 'area', 'city', 'district', 'state', 'pincode'] as $column) {
                     $q->orWhere($column, 'like', "%{$search}%");
                 }
             });
