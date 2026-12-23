@@ -11,16 +11,12 @@ use App\Models\SmartLink\SalesActivity;
 use App\Models\SmartLink\SmartPageTemplate;
 use App\Models\User;
 use App\Services\Common\AccessService;
-use App\Services\SmartLink\Instagram\SessionStore;
-use App\Services\SmartLink\InstagramProfileService;
 use App\Services\SmartLink\IntentScoreService;
-use App\Services\SmartLink\PageSpeedInsightsService;
 use App\Services\SmartLink\SmartLinkService;
 use App\Services\SmartLink\SmartPagePreviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
-use Throwable;
 
 class ProspectController extends Controller
 {
@@ -28,8 +24,6 @@ class ProspectController extends Controller
         private SmartLinkService $smartLinks,
         private IntentScoreService $intentScore,
         private AccessService $access,
-        private PageSpeedInsightsService $pageSpeed,
-        private InstagramProfileService $instagram,
         private SmartPagePreviewService $pagePreview,
     ) {
     }
@@ -136,112 +130,7 @@ class ProspectController extends Controller
             'visits' => $prospect->visits()->latest('started_at')->limit(100)->get(),
             'activities' => $prospect->salesActivities()->with('user')->latest()->get(),
             'scoreService' => $this->intentScore,
-            'latestMobileAudit' => $prospect->latestAuditFor('mobile'),
-            'latestDesktopAudit' => $prospect->latestAuditFor('desktop'),
-            'latestInstagramAudit' => $prospect->latestInstagramAudit(),
-            'pendingInstagramAudit' => $prospect->pendingInstagramAudit(),
-            'instagramReady' => $this->instagramReady(),
         ]);
-    }
-
-    /**
-     * Instagram closed its anonymous endpoint, so the audit button can only work once a
-     * source is configured. Knowing that up front lets the screen say so instead of
-     * letting a salesperson click and read a failure back.
-     */
-    private function instagramReady(): bool
-    {
-        if (config('services.instagram.source') === 'worker') {
-            return filled(config('services.instagram.worker_token'));
-        }
-
-        return config('services.instagram.source') !== 'web'
-            || filled(app(SessionStore::class)->get());
-    }
-
-    /**
-     * Runs one Google PageSpeed Insights audit for the prospect's website (PDF section 13).
-     * Mobile and desktop are separate requests so a slow strategy cannot drag the other
-     * past the server's request limit, and either can be re-run on its own.
-     */
-    public function runAudit(Request $request, Prospect $prospect)
-    {
-        $this->authorize('update', $prospect);
-
-        $strategy = $request->validate([
-            'strategy' => ['required', Rule::in(PageSpeedInsightsService::STRATEGIES)],
-        ])['strategy'];
-
-        if (! $prospect->website) {
-            return back()->withErrors(['audit' => 'Add a website URL to this prospect before running an audit.']);
-        }
-
-        // A heavy page throttled to mobile can take well over a minute;
-        // avoid PHP's own default execution limit killing the request first.
-        if (function_exists('set_time_limit')) {
-            set_time_limit(200);
-        }
-
-        $data = $this->pageSpeed->audit($prospect->website, $strategy);
-        $prospect->websiteAudits()->create($data + ['url' => $prospect->website]);
-
-        if ($data['status'] === 'failed') {
-            return back()->withErrors(['audit' => ucfirst($strategy).' audit failed: '.$data['error_message']]);
-        }
-
-        return back()->with('success', ucfirst($strategy).' audit completed.');
-    }
-
-    /**
-     * Reads a prospect's public Instagram profile from a pasted link. The handle is not
-     * stored on the prospect: the audit row keeps it, so the field prefills from the last
-     * run and a rep can point the audit at a different account without editing the record.
-     */
-    public function runInstagramAudit(Request $request, Prospect $prospect)
-    {
-        $this->authorize('update', $prospect);
-
-        $link = $request->validate([
-            'instagram' => ['required', 'string', 'max:255'],
-        ])['instagram'];
-
-        if (! $this->instagramReady()) {
-            return back()->withErrors(['instagram' => 'Instagram audits are not configured yet. Paste a session under Settings > Instagram Session, or set INSTAGRAM_WORKER_TOKEN in the server .env for worker mode.']);
-        }
-
-        /*
-         * In worker mode this server never calls Instagram - its hosting IP is refused -
-         * so the audit is parked as a pending row and the local PC picks it up. The
-         * screen returns immediately rather than holding the request open for a machine
-         * that may not be switched on.
-         */
-        if (config('services.instagram.source') === 'worker') {
-            try {
-                $username = $this->instagram->username($link);
-            } catch (Throwable $e) {
-                return back()->withErrors(['instagram' => $e->getMessage()]);
-            }
-
-            /*
-             * Clicking twice should not queue the job twice - the worker would fetch the
-             * same profile again for nothing, and each extra row only delays the result.
-             */
-            $prospect->instagramAudits()->updateOrCreate(
-                ['status' => 'pending'],
-                ['username' => $username, 'profile_url' => 'https://www.instagram.com/'.$username.'/'],
-            );
-
-            return back()->with('success', 'Queued @'.$username.'. The local worker PC will fill this in shortly.');
-        }
-
-        $data = $this->instagram->audit($link);
-        $prospect->instagramAudits()->create($data);
-
-        if ($data['status'] === 'failed') {
-            return back()->withErrors(['instagram' => 'Instagram audit failed: '.$data['error_message']]);
-        }
-
-        return back()->with('success', 'Instagram audit completed for @'.$data['username'].'.');
     }
 
     public function edit(Prospect $prospect)
