@@ -42,12 +42,6 @@
                         @foreach($users as $u)<option value="{{ $u->id }}" @selected(old('salesperson_id',$prospect->salesperson_id)==$u->id)>{{ $u->name }}</option>@endforeach
                     </select>
                 </div>
-                @if(!$prospect->exists)
-                <div class="col-12">
-                    <label class="form-label">Short personalized message</label>
-                    <textarea class="form-control" rows="4" name="personalized_message" placeholder="Shown above the answers in the Your business section.">{{ old('personalized_message') }}</textarea>
-                </div>
-                @endif
             </div>
         </div>
 

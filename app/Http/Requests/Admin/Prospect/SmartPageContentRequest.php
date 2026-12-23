@@ -30,6 +30,7 @@ class SmartPageContentRequest extends FormRequest
     {
         $rules = [
             'answers' => ['nullable', 'array'],
+            'opportunity' => ['nullable', 'string', 'max:1000'],
             'essentials_price' => ['required', 'integer', 'min:1', 'max:99999999'],
             'plus_price' => ['required', 'integer', 'min:1', 'max:99999999'],
         ];
@@ -43,7 +44,7 @@ class SmartPageContentRequest extends FormRequest
 
     public static function contentLabels(): array
     {
-        $labels = ['essentials_price' => 'Website Essentials price', 'plus_price' => 'Website Plus price'];
+        $labels = ['opportunity' => 'Where a stronger online presence can help', 'essentials_price' => 'Website Essentials price', 'plus_price' => 'Website Plus price'];
 
         foreach (SmartPage::QUESTIONS as $key => $question) {
             $labels["answers.{$key}"] = $question;
@@ -57,6 +58,7 @@ class SmartPageContentRequest extends FormRequest
     {
         return [
             'proposal_answers' => array_intersect_key($data['answers'] ?? [], SmartPage::QUESTIONS),
+            'opportunity' => $data['opportunity'] ?? null,
             'essentials_price' => (int) $data['essentials_price'] * 100,
             'plus_price' => (int) $data['plus_price'] * 100,
         ];

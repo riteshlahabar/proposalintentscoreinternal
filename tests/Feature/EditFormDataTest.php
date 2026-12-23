@@ -31,7 +31,7 @@ class EditFormDataTest extends TestCase
         $answers = ['offer' => 'Answer one', 'serve' => 'Answer two', 'value' => 'Answer three', 'goal' => 'Answer four'];
 
         $this->post('/admin/prospects', $details + [
-            'template_id' => SmartPageTemplate::firstOrFail()->id, 'personalized_message' => 'Hello message',
+            'template_id' => SmartPageTemplate::firstOrFail()->id, 'personalized_message' => 'Hello message', 'opportunity' => 'Get found by nearby patients',
             'answers' => $answers, 'essentials_price' => 15111, 'plus_price' => 25222,
             'html_page' => UploadedFile::fake()->createWithContent('demo.html', '<!DOCTYPE html><html><body>Demo</body></html>'),
         ])->assertSessionHasNoErrors();
@@ -45,7 +45,7 @@ class EditFormDataTest extends TestCase
         $edit->assertSee('href="'.$prospect->smartLink->htmlPageUrl().'"', false);
 
         $content = $this->get("/admin/prospects/{$prospect->id}/page")->assertOk()
-            ->assertSee('Hello message')->assertSee('value="15111"', false)->assertSee('value="25222"', false);
+            ->assertSee('Hello message')->assertSee('Get found by nearby patients')->assertSee('value="15111"', false)->assertSee('value="25222"', false);
         foreach ($answers as $answer) {
             $content->assertSee($answer);
         }

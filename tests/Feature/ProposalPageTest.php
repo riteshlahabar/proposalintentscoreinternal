@@ -30,6 +30,7 @@ class ProposalPageTest extends TestCase
             'business_name' => 'Bark <b>Bath</b>', 'template_id' => SmartPageTemplate::firstOrFail()->id,
             'link_url' => 'https://127.0.0.1', 'essentials_price' => 15500, 'plus_price' => 125000,
             'personalized_message' => 'Our summary', 'answers' => ['offer' => "Dog grooming\n<script>x</script>", 'goal' => ''],
+            'opportunity' => "Few online leads\n<b>Fix it</b>",
         ])->assertSessionHasNoErrors();
         $this->page = SmartPage::latest('id')->firstOrFail();
     }
@@ -52,6 +53,27 @@ class ProposalPageTest extends TestCase
             ->assertDontSee('What you want to achieve')
             ->assertDontSee('On-call support included with Website Plus')
             ->assertSee('footer-menu', false);
+    }
+
+    public function test_opportunity_text_and_message_are_escaped_updated_and_hidden_when_empty(): void
+    {
+        $url = '/admin/prospects/'.$this->page->prospect_id.'/page';
+        $public = $this->page->smartLink->publicUrl();
+        $prices = ['status' => 'published', 'essentials_price' => 9999, 'plus_price' => 19999];
+
+        $this->get('/admin/prospects/create')->assertOk()->assertSee('name="opportunity"', false)->assertSee('name="personalized_message"', false);
+        $this->get($public)->assertOk()->assertSee("Few online leads<br />\n&lt;b&gt;Fix it&lt;/b&gt;", false)
+            ->assertDontSee('[Sales executive: connect', false);
+
+        $this->put($url, $prices + ['opportunity' => str_repeat('a', 1001), 'personalized_message' => str_repeat('a', 5001)])
+            ->assertSessionHasErrors(['opportunity', 'personalized_message']);
+        $this->put($url, $prices + ['opportunity' => 'Rank higher', 'personalized_message' => 'New summary'])->assertSessionHasNoErrors();
+        $this->get($url)->assertSee('Rank higher')->assertSee('New summary');
+        $this->get($public)->assertSee('<p>Rank higher</p>', false)->assertSee('New summary');
+
+        $this->put($url, $prices + ['opportunity' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($this->page->refresh()->opportunity);
+        $this->get($public)->assertSee('can help.</h3><ul class="insight-list"><li><b>Be easier to find', false);
     }
 
     public function test_page_content_can_be_edited_and_preview_works(): void

@@ -18,12 +18,6 @@
             <h6>Page</h6>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label" for="personalized_message">Short personalized message</label>
-                    <textarea class="form-control @error('personalized_message') is-invalid @enderror" rows="3" id="personalized_message" name="personalized_message" maxlength="5000">{{ old('personalized_message',$page->personalized_message) }}</textarea>
-                    @error('personalized_message')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="stat-mini mt-1">Shown above the answers below.</div>
-                </div>
-                <div class="col-md-6">
                     <label class="form-label required" for="status">Page status</label>
                     <select class="form-select" id="status" name="status">
                         <option value="published" @selected(old('status',$page->status)==='published')>Published</option>
