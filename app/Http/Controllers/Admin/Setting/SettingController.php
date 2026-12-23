@@ -34,6 +34,7 @@ class SettingController extends Controller
             'company_about' => ['nullable', 'string', 'max:5000'],
             'privacy_notice' => ['nullable', 'string', 'max:10000'],
             'why_choose_us_url' => ['nullable', 'url:http,https', 'max:500'],
+            'booking_alert_whatsapp' => ['nullable', 'regex:/^\+?[0-9 -]{10,20}$/'],
             // Smart Page header only; a missing row reads as 'both' at render time.
             'header_display' => ['required', 'in:logo,name,both'],
             // Smart Page header logo height in px. Tablet and mobile scale off this one
@@ -41,6 +42,7 @@ class SettingController extends Controller
             'header_logo_height' => ['required', 'integer', 'min:24', 'max:160'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
+            'booking_alert_whatsapp.regex' => 'Enter a valid WhatsApp number with country code.',
             'why_choose_us_url.url' => 'Enter a full link starting with https://',
         ]);
 

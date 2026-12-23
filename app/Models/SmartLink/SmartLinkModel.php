@@ -46,6 +46,18 @@ class SmartLinkModel extends Model
         return $slug !== '' ? $slug : 'page';
     }
 
+    /** The page a visitor may see, or an error page. A deleted prospect takes its page offline. */
+    public function livePageOrFail(): SmartPage
+    {
+        abort_unless($this->isActive(), 410, 'This link is no longer active.');
+
+        $page = $this->smartPage()->with(['prospect', 'sections', 'template', 'smartLink'])->firstOrFail();
+
+        abort_unless($page->prospect && $page->status === 'published', 404);
+
+        return $page;
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

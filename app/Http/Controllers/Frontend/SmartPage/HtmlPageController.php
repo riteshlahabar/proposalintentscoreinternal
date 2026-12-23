@@ -16,15 +16,10 @@ class HtmlPageController extends Controller
      */
     public function __invoke(SmartLinkModel $link): Response
     {
-        abort_unless($link->isActive(), 410, 'This link is no longer active.');
-
-        $page = $link->smartPage;
+        $page = $link->livePageOrFail();
         $disk = Storage::disk(SmartPagePreviewService::DISK);
 
-        abort_unless(
-            $page?->status === 'published' && $page->prospect && $page->html_path && $disk->exists($page->html_path),
-            404
-        );
+        abort_unless($page->html_path && $disk->exists($page->html_path), 404);
 
         return response($disk->get($page->html_path), 200, [
             'Content-Type' => 'text/html; charset=UTF-8',

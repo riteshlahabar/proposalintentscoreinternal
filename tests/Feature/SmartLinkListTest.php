@@ -14,7 +14,7 @@ class SmartLinkListTest extends TestCase
 
     private function createLink(string $name): Prospect
     {
-        $this->post('/admin/prospects', ['business_name' => $name, 'template_id' => SmartPageTemplate::firstOrFail()->id])
+        $this->post('/admin/prospects', ['link_url' => 'https://127.0.0.1', 'essentials_price' => 14999, 'plus_price' => 24999, 'business_name' => $name, 'template_id' => SmartPageTemplate::firstOrFail()->id])
             ->assertSessionHasNoErrors();
 
         return Prospect::latest('id')->firstOrFail();

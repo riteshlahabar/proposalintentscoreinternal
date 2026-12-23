@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    // WhatsApp scan service on the VPS; sends the booking messages.
+    'whatsapp' => [
+        'base_url' => env('WHATSAPP_SCAN_BASE_URL'),
+        'key' => env('WHATSAPP_SCAN_API_KEY'),
+    ],
+
     'pagespeed' => [
         'key' => env('PAGESPEED_API_KEY'),
     ],

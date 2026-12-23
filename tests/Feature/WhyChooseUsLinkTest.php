@@ -25,7 +25,7 @@ class WhyChooseUsLinkTest extends TestCase
         foreach (['https://example.com/why', null] as $url) {
             $this->put('/admin/settings', $form + ['why_choose_us_url' => $url])->assertSessionHasNoErrors();
 
-            foreach ([null, ...SmartPageTemplate::DESIGNS] as $design) {
+            foreach (SmartPageTemplate::DESIGNS as $design) {
                 $page->template->update(['design' => $design]);
                 $response = $this->get($page->smartLink->publicUrl())->assertOk();
                 $url

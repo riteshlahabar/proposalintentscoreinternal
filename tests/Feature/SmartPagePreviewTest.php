@@ -27,7 +27,7 @@ class SmartPagePreviewTest extends TestCase
 
     private function form(array $extra = []): array
     {
-        return $extra + ['business_name' => 'Bark Bath', 'template_id' => SmartPageTemplate::firstOrFail()->id];
+        return $extra + ['essentials_price' => 14999, 'plus_price' => 24999, 'business_name' => 'Bark Bath', 'template_id' => SmartPageTemplate::firstOrFail()->id];
     }
 
     private function html(string $body = '<h1>Demo</h1>'): UploadedFile
@@ -49,22 +49,26 @@ class SmartPagePreviewTest extends TestCase
         $this->assertStringStartsWith('sandbox', $csp);
         $this->assertStringNotContainsString('allow-same-origin', $csp);
 
-        foreach ([null, ...SmartPageTemplate::DESIGNS] as $design) {
-            $page->template->update(['design' => $design]);
-            $this->get($page->smartLink->publicUrl())->assertOk()
-                ->assertSee($url)->assertSee('https://1.1.1.1/demo')->assertSee('View here');
-        }
+        $this->get($page->smartLink->publicUrl())->assertOk()
+            ->assertSee('<iframe class="demo-frame" src="'.$url.'"', false)->assertSee('Open Live Demo')
+            ->assertDontSee('https://1.1.1.1/demo');
 
         $page->update(['status' => 'draft']);
         $this->get($url)->assertNotFound();
     }
 
-    public function test_both_fields_are_optional(): void
+    public function test_html_page_or_link_is_required(): void
     {
-        $this->post('/admin/prospects', $this->form())->assertSessionHasNoErrors();
+        $this->post('/admin/prospects', $this->form())->assertSessionHasErrors('html_page');
+
+        Http::fake(['*' => Http::response('ok')]);
+        $this->post('/admin/prospects', $this->form(['link_url' => 'https://1.1.1.1/demo']))->assertSessionHasNoErrors();
         $page = SmartPage::latest('id')->firstOrFail();
-        $this->get($page->smartLink->publicUrl())->assertOk()->assertDontSee('sec-preview');
-        $this->get(route('smart.html', $page->smart_link_id))->assertNotFound();
+        $this->get($page->smartLink->publicUrl())->assertOk()
+            ->assertSee('<iframe class="demo-frame" src="https://1.1.1.1/demo"', false);
+
+        $page->update(['link_embeddable' => false]);
+        $this->get($page->smartLink->publicUrl())->assertDontSee('<iframe', false)->assertSee('Open Live Demo');
     }
 
     public function test_wrong_file_and_unsafe_links_are_refused(): void

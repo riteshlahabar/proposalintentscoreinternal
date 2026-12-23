@@ -15,7 +15,10 @@ class ProspectRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        // Edit Details leaves the page content to Edit Page Content.
+        $content = $this->route('prospect') ? [] : SmartPageContentRequest::contentRules();
+
+        return $content + [
             'business_name' => ['required', 'string', 'max:180'],
             'contact_name' => ['nullable', 'string', 'max:120'],
             'website' => ['nullable', 'string', 'max:200'],
@@ -28,14 +31,25 @@ class ProspectRequest extends FormRequest
             'salesperson_id' => ['nullable', 'exists:users,id'],
             'status' => ['nullable', Rule::in(Prospect::STATUSES)],
             'template_id' => ['required', 'exists:smart_page_templates,id'],
-            'html_page' => ['nullable', 'file', 'extensions:html,htm', 'mimetypes:text/*,application/xhtml+xml', 'max:5120'],
+            'html_page' => [Rule::requiredIf(fn () => blank($this->input('link_url')) && ! $this->hasUploadedPage()), 'nullable', 'file', 'extensions:html,htm', 'mimetypes:text/*,application/xhtml+xml', 'max:5120'],
             'link_url' => ['nullable', 'url:https', 'max:500'],
         ];
+    }
+
+    private function hasUploadedPage(): bool
+    {
+        return filled($this->route('prospect')?->smartPage?->html_path);
+    }
+
+    public function attributes(): array
+    {
+        return SmartPageContentRequest::contentLabels();
     }
 
     public function messages(): array
     {
         return [
+            'html_page.required' => 'Upload an HTML page or enter a link.',
             'html_page.uploaded' => 'The HTML page could not be uploaded. It may be larger than the server allows.',
             'html_page.extensions' => 'Upload an .html or .htm file.',
             'html_page.mimetypes' => 'This file does not look like an HTML page.',

@@ -6,8 +6,10 @@ use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\User\UserController;
 use App\Http\Controllers\Admin\Setting\SettingController;
 use App\Http\Controllers\Admin\Search\SearchController;
+use App\Http\Controllers\Frontend\SmartPage\BookingController;
 use App\Http\Controllers\Frontend\SmartPage\HtmlPageController;
 use App\Http\Controllers\Frontend\SmartPage\PublicSmartPageController;
+use App\Http\Controllers\Admin\Prospect\BookingListController;
 use App\Http\Controllers\Admin\Prospect\ProspectController;
 use App\Http\Controllers\Admin\Prospect\SmartLinkListController;
 use App\Http\Controllers\Admin\Prospect\SmartPageController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Admin\Prospect\SmartDashboardController;
 use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
 use App\Http\Controllers\Admin\Prospect\IntentSettingController;
 use App\Http\Controllers\Admin\Setting\InstagramSettingController;
+use App\Http\Controllers\Admin\Setting\WhatsAppConnectionController;
 use App\Http\Controllers\Api\InstagramWorkerController;
 
 /*
@@ -46,6 +49,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
     Route::get('/search', SearchController::class)->name('search');
 
     Route::get('smart-links', SmartLinkListController::class)->name('smart-links.index');
+    Route::get('bookings', BookingListController::class)->name('bookings.index');
 
     Route::get('prospects', [ProspectController::class, 'index'])->name('prospects.index');
     Route::get('prospects/create', [ProspectController::class, 'create'])->name('prospects.create');
@@ -61,8 +65,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
 
     Route::get('prospects/{prospect}/page', [SmartPageController::class, 'edit'])->name('prospects.page.edit');
     Route::put('prospects/{prospect}/page', [SmartPageController::class, 'update'])->name('prospects.page.update');
-    Route::post('prospects/{prospect}/page/portfolio', [SmartPageController::class, 'uploadPortfolio'])->name('prospects.page.portfolio.store');
-    Route::delete('prospects/{prospect}/page/portfolio', [SmartPageController::class, 'deletePortfolio'])->name('prospects.page.portfolio.destroy');
 
     Route::get('smart-templates', [SmartTemplateController::class, 'index'])->name('templates.index');
     Route::get('smart-templates/{template}/preview', [SmartTemplateController::class, 'preview'])->name('templates.preview');
@@ -77,6 +79,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
         Route::get('users-export', [UserController::class, 'export'])->name('users.export');
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
         Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
         Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
     });
@@ -97,6 +100,9 @@ Route::get('/{link}/{name}', [PublicSmartPageController::class, 'show'])
 
 Route::get('/{link}/html/view', HtmlPageController::class)
     ->whereNumber('link')->name('smart.html');
+
+Route::post('/{link}/book', BookingController::class)
+    ->whereNumber('link')->middleware('throttle:10,10,booking')->name('smart.book');
 
 Route::post('/{link}/track', [PublicSmartPageController::class, 'track'])
     ->whereNumber('link')->middleware('throttle:240,1')->name('smart.track');

@@ -24,25 +24,16 @@ class PublicSmartPageController extends Controller
      */
     public function show(SmartLinkModel $link, string $name): View|RedirectResponse
     {
-        $page = $this->pageFor($link);
+        $page = $link->livePageOrFail();
 
         if ($name !== $link->nameSlug()) {
             return redirect()->to($link->publicUrl(), 301);
         }
 
-        $design = $page->template?->design;
-        $view = in_array($design, SmartPageTemplate::DESIGNS, true)
-            ? "frontend.smart-page.designs.{$design}"
-            : 'frontend.smart-page.show';
-
-        return view($view, [
+        return view(SmartPageTemplate::viewFor($page->template?->design), [
             'page' => $page,
             'prospect' => $page->prospect,
-            'sections' => $page->sections->where('enabled', true),
             'settings' => Setting::pluck('value', 'key'),
-            'mobileAudit' => $page->prospect->latestAuditFor('mobile'),
-            'desktopAudit' => $page->prospect->latestAuditFor('desktop'),
-            'instagramAudit' => $page->prospect->latestInstagramAudit(),
         ]);
     }
 
@@ -59,7 +50,7 @@ class PublicSmartPageController extends Controller
 
     public function track(Request $request, SmartLinkModel $link, SmartTrackingService $tracking): JsonResponse
     {
-        $page = $this->pageFor($link);
+        $page = $link->livePageOrFail();
 
         $data = $request->validate([
             'session_id' => ['required', 'uuid'],
@@ -73,17 +64,5 @@ class PublicSmartPageController extends Controller
         $tracking->track($page, $request, $data);
 
         return response()->json(['ok' => true]);
-    }
-
-    private function pageFor(SmartLinkModel $link)
-    {
-        abort_unless($link->isActive(), 410, 'This link is no longer active.');
-
-        $page = $link->smartPage()->with(['prospect', 'sections', 'template'])->firstOrFail();
-
-        // A deleted prospect takes its page offline with it.
-        abort_unless($page->prospect && $page->status === 'published', 404);
-
-        return $page;
     }
 }

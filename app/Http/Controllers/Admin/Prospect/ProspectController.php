@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin\Prospect;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Prospect\ProspectRequest;
+use App\Http\Requests\Admin\Prospect\SmartPageContentRequest;
 use App\Models\SmartLink\IntentScore;
 use App\Models\SmartLink\Prospect;
 use App\Models\SmartLink\SalesActivity;
-use App\Models\SmartLink\SmartPage;
 use App\Models\SmartLink\SmartPageTemplate;
 use App\Models\User;
 use App\Services\Common\AccessService;
@@ -111,7 +111,7 @@ class ProspectController extends Controller
 
         $page = $this->smartLinks->createForProspect($prospect, $template, [
             'personalized_message' => $data['personalized_message'] ?? null,
-        ]);
+        ] + SmartPageContentRequest::pageAttributes($data));
         $this->pagePreview->save($page, $request->file('html_page'), $data['link_url'] ?? null);
 
         $this->intentScore->recalculate($prospect);
@@ -125,7 +125,7 @@ class ProspectController extends Controller
     {
         $this->authorize('view', $prospect);
 
-        $prospect->load(['intentScore', 'smartLink.prospect', 'smartPage.sections', 'salesperson']);
+        $prospect->load(['intentScore', 'smartLink.prospect', 'smartPage', 'salesperson']);
 
         $this->markAlertSeen($prospect);
 
@@ -259,7 +259,6 @@ class ProspectController extends Controller
         $this->authorize('update', $prospect);
 
         $data = $request->validated();
-        $oldPhone = $prospect->phone;
 
         $prospect->update([
             'business_name' => $data['business_name'],
@@ -274,37 +273,11 @@ class ProspectController extends Controller
         ]);
 
         if ($page = $prospect->smartPage) {
-            $page->update(['personalized_message' => $data['personalized_message'] ?? $page->personalized_message]);
-
-            if ((int) $data['template_id'] !== (int) $page->template_id) {
-                $page->update(['template_id' => $data['template_id']]);
-                $this->smartLinks->applyTemplate($page, SmartPageTemplate::findOrFail($data['template_id']));
-            }
-
+            $page->update(['template_id' => $data['template_id']]);
             $this->pagePreview->save($page, $request->file('html_page'), $data['link_url'] ?? null);
-            $this->resyncWhatsAppCta($page, $oldPhone, $prospect->phone);
         }
 
         return redirect()->route('admin.smart-links.index')->with('success', 'Details updated.');
-    }
-
-    /**
-     * The WhatsApp CTA link is derived from the prospect's phone number when the Smart
-     * Page is created, but a salesperson can also hand-edit it in the page editor. Only
-     * refresh it here when it still matches what the old phone number auto-generated,
-     * so a manually customized link is never silently overwritten.
-     */
-    private function resyncWhatsAppCta(SmartPage $page, ?string $oldPhone, ?string $newPhone): void
-    {
-        if ($page->cta_type !== 'whatsapp' || $newPhone === $oldPhone) {
-            return;
-        }
-
-        $autoUrl = fn (?string $phone) => $phone ? 'https://wa.me/'.preg_replace('/\D+/', '', $phone) : null;
-
-        if ($page->cta_url === $autoUrl($oldPhone)) {
-            $page->update(['cta_url' => $autoUrl($newPhone)]);
-        }
     }
 
     public function destroy(Prospect $prospect)

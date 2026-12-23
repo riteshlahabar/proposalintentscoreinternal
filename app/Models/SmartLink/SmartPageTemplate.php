@@ -13,14 +13,23 @@ class SmartPageTemplate extends Model
         return ['sections' => 'array', 'is_active' => 'boolean'];
     }
 
-    /** Every section type the MVP supports, in the order of PDF section 15. */
     public const SECTION_LABELS = [
+        'demo' => 'Website Demo',
+        'understanding' => 'Your Business',
+        'online_presence' => 'Website Benefits',
+        'benefits' => 'Why Turnkey',
+        'timeline' => 'Our Journey',
+        'solution' => 'Proposed Solution',
+        'pricing' => 'Investment',
+        'journey' => 'How We Move Forward',
+        'contact' => 'Contact',
+
+        // Retired sections: visits recorded on the older designs still name them.
         'intro' => 'Personalized Introduction',
         'website_audit' => 'Website Audit',
         'google_audit' => 'Google Business Audit',
         'instagram_audit' => 'Instagram Audit',
         'free_tools' => 'Free Tools',
-        'solution' => 'Recommended Solution',
         'portfolio' => 'Portfolio / Examples',
         'cta' => 'CTA',
     ];
@@ -30,59 +39,23 @@ class SmartPageTemplate extends Model
         return self::SECTION_LABELS[$type] ?? ucwords(str_replace('_', ' ', $type));
     }
 
-    /** Short labels for the sticky nav bar - the full labels above are too long to fit as a single-row menu. */
-    public const NAV_LABELS = [
-        'intro' => 'Intro',
-        'website_audit' => 'Website',
-        'google_audit' => 'Google',
-        'instagram_audit' => 'Instagram',
-        'free_tools' => 'Tools',
-        'solution' => 'Solution',
-        'portfolio' => 'Portfolio',
-        'cta' => 'Contact',
-    ];
+    /** Each design is a Blade view in frontend/smart-page/designs. The first is the fallback. */
+    public const DESIGNS = ['proposal'];
 
-    public static function navLabel(string $type): string
+    public static function viewFor(?string $design): string
     {
-        return self::NAV_LABELS[$type] ?? self::sectionLabel($type);
+        return 'frontend.smart-page.designs.'.(in_array($design, self::DESIGNS, true) ? $design : self::DESIGNS[0]);
     }
 
-    /** Every ported design a template can render as. Null/unknown falls back to the classic view. */
-    public const DESIGNS = ['agency', 'consulting', 'social-marketing', 'modern-business'];
-
-    /** Seed data for the templates shipped with the MVP. */
     public const DEFAULTS = [
         [
-            'name' => 'Grooming Business',
-            'slug' => 'grooming-business',
-            'industry' => 'Pet Grooming',
-            'description' => 'Full audit-led page with all three calculators. Matches Template 1 in the scope document.',
-            'design' => 'agency',
-            'sections' => ['intro', 'website_audit', 'google_audit', 'instagram_audit', 'free_tools', 'solution', 'portfolio', 'cta'],
-        ],
-        [
-            'name' => 'Business Consulting',
-            'slug' => 'business-consulting',
-            'industry' => 'Professional Services',
-            'description' => 'Consulting-led design: growth framing, benefits grid and portfolio.',
-            'design' => 'consulting',
-            'sections' => ['intro', 'website_audit', 'google_audit', 'instagram_audit', 'free_tools', 'solution', 'portfolio', 'cta'],
-        ],
-        [
-            'name' => 'Social Media Growth',
-            'slug' => 'social-media-growth',
-            'industry' => 'Retail & Local Shops',
-            'description' => 'Social-first design built around the Instagram audit and visual portfolio.',
-            'design' => 'social-marketing',
-            'sections' => ['intro', 'website_audit', 'google_audit', 'instagram_audit', 'free_tools', 'solution', 'portfolio', 'cta'],
-        ],
-        [
-            'name' => 'Modern Business',
-            'slug' => 'modern-business',
+            'name' => 'Digital Growth Proposal',
+            'slug' => 'digital-growth-proposal',
             'industry' => 'General',
-            'description' => 'General-purpose modern business design. Replaces Short Pitch.',
-            'design' => 'modern-business',
-            'sections' => ['intro', 'website_audit', 'google_audit', 'instagram_audit', 'free_tools', 'solution', 'portfolio', 'cta'],
+            'description' => 'Turnkey proposal with the client\'s website demo, pricing and online meeting booking.',
+            'design' => 'proposal',
+            'sections' => ['demo', 'understanding', 'online_presence', 'benefits', 'timeline', 'solution', 'pricing', 'journey', 'contact'],
+            'is_active' => true,
         ],
     ];
 }

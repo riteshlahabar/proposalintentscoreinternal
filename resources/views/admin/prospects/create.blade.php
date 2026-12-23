@@ -37,10 +37,12 @@
                         @foreach($users as $u)<option value="{{ $u->id }}" @selected(old('salesperson_id',$prospect->salesperson_id)==$u->id)>{{ $u->name }}</option>@endforeach
                     </select>
                 </div>
+                @if(!$prospect->exists)
                 <div class="col-12">
                     <label class="form-label">Short personalized message</label>
-                    <textarea class="form-control" rows="4" name="personalized_message" placeholder="This appears at the top of their Smart Page.">{{ old('personalized_message',$page?->personalized_message) }}</textarea>
+                    <textarea class="form-control" rows="4" name="personalized_message" placeholder="Shown above the answers in the Your business section.">{{ old('personalized_message') }}</textarea>
                 </div>
+                @endif
             </div>
         </div>
 
@@ -60,11 +62,11 @@
                 </div>
                 @endforeach
             </div>
-            @if($prospect->exists)<div class="stat-mini mt-2">Changing the template enables a different set of sections. Content you already wrote is kept.</div>@endif
         </div>
 
         <div class="form-section">
-            <h6>Page to show the client</h6>
+            <h6>Website demo <span class="text-danger">*</span></h6>
+            <div class="stat-mini mb-2">Upload an HTML page or enter a link. If you give both, the HTML page is shown.</div>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="html_page">Upload HTML page</label>
@@ -79,6 +81,10 @@
                 </div>
             </div>
         </div>
+
+        @if(!$prospect->exists)
+            @include('admin.prospects.content-fields')
+        @endif
 
         <div class="text-end">
             <button class="btn btn-primary px-4">{{ $prospect->exists ? 'Save changes' : 'Create Smart Link' }}</button>
