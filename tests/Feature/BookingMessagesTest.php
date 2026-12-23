@@ -38,7 +38,7 @@ class BookingMessagesTest extends TestCase
     private function save(array $extra = [])
     {
         return $this->put(self::URL, $extra + [
-            'booking_alert_whatsapp' => '919000000001',
+            'booking_alert_whatsapp' => ['919000000001'],
             'booking_message_client' => 'Hi {name}',
             'booking_message_alert' => 'New: {name}',
         ]);
@@ -117,12 +117,41 @@ class BookingMessagesTest extends TestCase
 
     public function test_bad_number_is_refused_and_empty_number_sends_only_to_the_client(): void
     {
-        $this->save(['booking_alert_whatsapp' => '12ab'])->assertSessionHasErrors(['booking_alert_whatsapp' => 'Enter a valid WhatsApp number with country code.']);
+        $this->save(['booking_alert_whatsapp' => ['12ab']])->assertSessionHasErrors(['booking_alert_whatsapp.0' => '12ab is not a valid WhatsApp number. Enter it with country code.']);
         $this->save()->assertSessionHasNoErrors();
-        $this->save(['booking_alert_whatsapp' => ''])->assertSessionHasNoErrors();
+        $this->save(['booking_alert_whatsapp' => ['']])->assertSessionHasNoErrors();
 
         $this->assertNull(Setting::value('booking_alert_whatsapp'));
         $this->assertSame(['919876543210' => 'Hi Asha Patil'], $this->sent());
+    }
+
+    public function test_several_numbers_each_get_the_message_once(): void
+    {
+        $this->save(['booking_alert_whatsapp' => ['919000000001', '', '+91 90000 00002', '919000000001']])->assertSessionHasNoErrors();
+        $this->assertSame('919000000001, +91 90000 00002, 919000000001', Setting::value('booking_alert_whatsapp'));
+        $this->get(self::URL)->assertSee('value="919000000001"', false)->assertSee('value="+91 90000 00002"', false);
+
+        $this->assertSame(['919876543210', '919000000001', '+91 90000 00002'], array_map(strval(...), array_keys($this->sent())));
+        Http::assertSentCount(3);
+
+        $this->save(['booking_alert_whatsapp' => ['919000000001', '', 'abc']])->assertSessionHasErrors('booking_alert_whatsapp.2')->assertSessionDoesntHaveErrors('booking_alert_whatsapp.0');
+        $this->from(self::URL)->followingRedirects()->save(['booking_alert_whatsapp' => ['919000000001', '', 'abc']])
+            ->assertSee('<div class="invalid-feedback">abc is not a valid WhatsApp number. Enter it with country code.</div>', false);
+        $this->save(['booking_alert_whatsapp' => array_fill(0, 11, '919000000001')])->assertSessionHasErrors(['booking_alert_whatsapp' => 'Add up to 10 numbers.']);
+        $this->save(['booking_alert_whatsapp' => '919000000001'])->assertSessionHasErrors('booking_alert_whatsapp');
+
+        foreach (['919000000001, 123', '919000000001 919000000002', '919000000001;919000000002'] as $bad) {
+            $this->save(['booking_alert_whatsapp' => [$bad]])->assertSessionHasErrors('booking_alert_whatsapp.0');
+        }
+    }
+
+    public function test_company_settings_accepts_the_same_list(): void
+    {
+        $data = ['company_name' => 'Turnkey Infotech', 'header_display' => 'logo', 'header_logo_height' => 72];
+
+        $this->put('/admin/settings', $data + ['booking_alert_whatsapp' => '919000000001, 919000000002'])->assertSessionHasNoErrors();
+        $this->assertSame('919000000001, 919000000002', Setting::value('booking_alert_whatsapp'));
+        $this->put('/admin/settings', $data + ['booking_alert_whatsapp' => '919000000001, abc'])->assertSessionHasErrors('booking_alert_whatsapp');
     }
 
     public function test_html_in_a_saved_text_is_escaped_on_the_page(): void

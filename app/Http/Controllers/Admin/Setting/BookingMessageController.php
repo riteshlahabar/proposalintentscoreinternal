@@ -15,7 +15,7 @@ class BookingMessageController extends Controller
     public function edit(): View
     {
         return view('admin.settings.whatsapp', [
-            'alertNumber' => Setting::value(BookingMessages::ALERT_NUMBER),
+            'alertNumbers' => BookingMessages::alertNumbers(),
             'clientMessage' => BookingMessages::text(BookingMessages::CLIENT),
             'alertMessage' => BookingMessages::text(BookingMessages::ALERT),
         ]);
@@ -23,7 +23,7 @@ class BookingMessageController extends Controller
 
     public function update(BookingMessageRequest $request): RedirectResponse
     {
-        foreach ($request->validated() as $key => $value) {
+        foreach ($request->settings() as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['group' => 'company', 'value' => $value]);
         }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Setting;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting\Setting;
+use App\Rules\WhatsAppNumbers;
 use App\Services\Common\UploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,15 +34,13 @@ class SettingController extends Controller
             'company_address' => ['nullable', 'string', 'max:1000'],
             'company_about' => ['nullable', 'string', 'max:5000'],
             'privacy_notice' => ['nullable', 'string', 'max:10000'],
-            'booking_alert_whatsapp' => ['nullable', 'regex:/^\+?[0-9 -]{10,20}$/'],
+            'booking_alert_whatsapp' => ['nullable', 'string', 'max:1000', new WhatsAppNumbers],
             // Smart Page header only; a missing row reads as 'both' at render time.
             'header_display' => ['required', 'in:logo,name,both'],
             // Smart Page header logo height in px. Tablet and mobile scale off this one
             // value, so the field stays a single number.
             'header_logo_height' => ['required', 'integer', 'min:24', 'max:160'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-        ], [
-            'booking_alert_whatsapp.regex' => 'Enter a valid WhatsApp number with country code.',
         ]);
 
         foreach ($data as $key => $value) {

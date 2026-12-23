@@ -8,7 +8,7 @@ use App\Models\SmartLink\SmartBooking;
 /** Texts of the WhatsApp messages for a new booking, for the admin form and for sending. */
 class BookingMessages
 {
-    /** Our own number; empty means only the client gets a message. */
+    /** Our own numbers, separated by commas; empty means only the client gets a message. */
     public const ALERT_NUMBER = 'booking_alert_whatsapp';
 
     public const CLIENT = 'booking_message_client';
@@ -21,6 +21,18 @@ class BookingMessages
         self::CLIENT => "Hello {name},\n\nYour online meeting for {business} is booked for {date_time} IST.\n\nWe will share the meeting link before the meeting.",
         self::ALERT => "New meeting booked\n\nBusiness: {business}\nName: {name}\nWhatsApp: {whatsapp}\nDate and time: {date_time} IST",
     ];
+
+    /** @return list<string> our own numbers, each once */
+    public static function alertNumbers(): array
+    {
+        return array_values(array_unique(self::split((string) Setting::value(self::ALERT_NUMBER))));
+    }
+
+    /** @return list<string> */
+    public static function split(string $numbers): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', $numbers)), filled(...)));
+    }
 
     /** The saved text, or the default one when nothing is saved. */
     public static function text(string $key): string

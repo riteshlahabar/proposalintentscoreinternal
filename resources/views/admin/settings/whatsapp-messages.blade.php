@@ -5,10 +5,18 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label" for="booking_alert_whatsapp">Our WhatsApp number</label>
-                <input type="tel" class="form-control @error('booking_alert_whatsapp') is-invalid @enderror" id="booking_alert_whatsapp" name="booking_alert_whatsapp" maxlength="20" placeholder="919876543210" value="{{ old('booking_alert_whatsapp',$alertNumber) }}">
-                @error('booking_alert_whatsapp')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                <div class="stat-mini mt-1">With country code. Leave empty to send only to the client.</div>
+                <label class="form-label" for="booking_alert_whatsapp">Our WhatsApp numbers</label>
+                <div data-wa-numbers>
+                    @foreach((array) old('booking_alert_whatsapp', $alertNumbers) ?: [''] as $number)
+                    <div class="mb-2">
+                        <input type="tel" class="form-control @error('booking_alert_whatsapp.'.$loop->index) is-invalid @enderror" @if($loop->first) id="booking_alert_whatsapp" @endif name="booking_alert_whatsapp[]" aria-label="WhatsApp number" maxlength="100" placeholder="919876543210" value="{{ $number }}">
+                        @error('booking_alert_whatsapp.'.$loop->index)<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    @endforeach
+                </div>
+                <button type="button" class="btn btn-light border" data-wa-add-number title="Add number" aria-label="Add number"><i class="ri-add-line"></i></button>
+                @error('booking_alert_whatsapp')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                <div class="stat-mini mt-1">With country code. Every number gets the message. Empty the box to remove a number.</div>
             </div>
             <div class="col-md-6 d-none d-md-block"></div>
             <div class="col-md-6">
@@ -28,6 +36,24 @@
 </form>
 @push('scripts')
 <script>
+(function () {
+    var list = document.querySelector('[data-wa-numbers]');
+    var button = document.querySelector('[data-wa-add-number]');
+    var limit = function () { button.disabled = list.children.length >= 10; };
+
+    button.addEventListener('click', function () {
+        var row = list.lastElementChild.cloneNode(true);
+        var input = row.querySelector('input');
+        row.querySelectorAll('.invalid-feedback').forEach(function (e) { e.remove(); });
+        input.classList.remove('is-invalid');
+        input.removeAttribute('id');
+        input.value = '';
+        list.appendChild(row);
+        limit();
+        input.focus();
+    });
+    limit();
+})();
 (function () {
     var field = document.querySelector('.is-invalid');
     if (!field) { return; }
