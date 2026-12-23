@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Search\SearchController;
 use App\Http\Controllers\Frontend\SmartPage\BookingController;
 use App\Http\Controllers\Frontend\SmartPage\HtmlPageController;
 use App\Http\Controllers\Frontend\SmartPage\PublicSmartPageController;
+use App\Http\Controllers\Frontend\SmartPage\WhyChooseUsPageController;
 use App\Http\Controllers\Admin\Prospect\BookingListController;
 use App\Http\Controllers\Admin\Prospect\ProspectController;
 use App\Http\Controllers\Admin\Prospect\SmartLinkListController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Admin\Prospect\SmartTemplateController;
 use App\Http\Controllers\Admin\Prospect\IntentSettingController;
 use App\Http\Controllers\Admin\Setting\InstagramSettingController;
 use App\Http\Controllers\Admin\Setting\WhatsAppConnectionController;
+use App\Http\Controllers\Admin\Setting\WhyChooseUsController;
 use App\Http\Controllers\Api\InstagramWorkerController;
 
 /*
@@ -41,6 +43,7 @@ Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:6
 | Public Smart Page + the prospect/intent workflow described in the scope PDF.
 */
 
+Route::get('/why-choose-us', WhyChooseUsPageController::class)->name('why-choose-us');
 Route::get('/s/{slug}', [PublicSmartPageController::class, 'legacy'])->name('smart.page.legacy');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesperson', 'throttle:200,1'])->group(function () {
@@ -78,6 +81,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin,salesper
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
         Route::get('settings/whatsapp', WhatsAppConnectionController::class)->name('whatsapp.connection');
+        Route::view('settings/whatsapp-scan', 'admin.settings.whatsapp')->name('settings.whatsapp');
+        Route::get('settings/why-choose-us', [WhyChooseUsController::class, 'edit'])->name('settings.why-choose-us');
+        Route::put('settings/why-choose-us', [WhyChooseUsController::class, 'update'])->name('settings.why-choose-us.update');
         Route::get('instagram-settings', [InstagramSettingController::class, 'index'])->name('instagram.settings');
         Route::put('instagram-settings', [InstagramSettingController::class, 'update'])->name('instagram.settings.update');
     });

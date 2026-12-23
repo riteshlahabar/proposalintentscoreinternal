@@ -17,13 +17,12 @@ class WhyChooseUsLinkTest extends TestCase
         $this->seed();
         $this->actingAs(User::firstOrFail());
         $page = SmartPage::firstOrFail();
-        $form = ['company_name' => 'Acme', 'header_display' => 'both', 'header_logo_height' => 72];
 
-        $this->put('/admin/settings', $form + ['why_choose_us_url' => 'javascript:alert(1)'])
+        $this->put('/admin/settings/why-choose-us', ['why_choose_us_url' => 'javascript:alert(1)'])
             ->assertSessionHasErrors('why_choose_us_url');
 
         foreach (['https://example.com/why', null] as $url) {
-            $this->put('/admin/settings', $form + ['why_choose_us_url' => $url])->assertSessionHasNoErrors();
+            $this->put('/admin/settings/why-choose-us', ['why_choose_us_url' => $url])->assertSessionHasNoErrors();
 
             foreach (SmartPageTemplate::DESIGNS as $design) {
                 $page->template->update(['design' => $design]);
@@ -33,5 +32,32 @@ class WhyChooseUsLinkTest extends TestCase
                     : $response->assertDontSee('Why Choose Us');
             }
         }
+    }
+
+    public function test_written_page_is_validated_shown_and_linked_from_the_footer(): void
+    {
+        $this->seed();
+        $this->actingAs(User::firstOrFail());
+        $url = '/admin/settings/why-choose-us';
+        $client = SmartPage::firstOrFail()->smartLink->publicUrl();
+
+        $this->get('/why-choose-us')->assertNotFound();
+        $this->put($url, ['points' => [['title' => '', 'text' => 'Only details']]])
+            ->assertSessionHasErrors(['heading', 'points.0.title']);
+
+        $this->put($url, [
+            'heading' => 'Built around you', 'intro' => '<script>x</script>',
+            'points' => [['title' => '', 'text' => ''], ['title' => 'Local team', 'text' => 'In Pune']],
+            'why_choose_us_url' => 'https://example.com/why',
+        ])->assertSessionHasNoErrors();
+
+        $this->get($url)->assertOk()->assertSee('Built around you')->assertSee('Local team');
+        $this->get('/why-choose-us')->assertOk()->assertSee('Local team')->assertDontSee('<script>x', false);
+        $this->get($client)->assertSee('href="'.route('why-choose-us').'"', false);
+
+        User::firstOrFail()->update(['role' => 'salesperson']);
+        $this->actingAs(User::firstOrFail()->fresh());
+        $this->assertNotSame(200, $this->get($url)->status());
+        $this->assertNotSame(200, $this->get('/admin/settings/whatsapp-scan')->status());
     }
 }

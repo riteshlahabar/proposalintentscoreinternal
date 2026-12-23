@@ -115,7 +115,7 @@ class ProposalPageTest extends TestCase
 
     public function test_whatsapp_connection_states(): void
     {
-        $this->get('/admin/settings')->assertOk()->assertSee('WhatsApp connection');
+        $this->get('/admin/settings/whatsapp-scan')->assertOk()->assertSee('WhatsApp connection');
         $this->getJson('/admin/settings/whatsapp')->assertJson(['configured' => false]);
 
         config(['services.whatsapp' => ['base_url' => 'https://wa.test', 'key' => 'test-key']]);

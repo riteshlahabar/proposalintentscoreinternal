@@ -1,6 +1,7 @@
 @php
     $company = ($settings['company_name'] ?? '') ?: 'Turnkey Infotech';
     $link = $page->smartLink;
+    $whyUrl = \App\Support\WhyChooseUs::url($settings);
     $demoUrl = $page->demoUrl();
     $salesNumber = preg_replace('/\D+/', '', (string) ($settings['company_whatsapp'] ?? ''));
     $proposalDate = ($page->created_at ?? now())->timezone('Asia/Kolkata')->format('d/m/Y');
@@ -70,7 +71,7 @@
 <h3>Get Started</h3>
 <a href="#pricing">Investment</a>
 <a href="#contact">Contact</a>
-@if($settings['why_choose_us_url'] ?? false)<a href="{{ $settings['why_choose_us_url'] }}" target="_blank" rel="noopener">Why Choose Us</a>@endif
+@if($whyUrl)<a href="{{ $whyUrl }}" target="_blank" rel="noopener">Why Choose Us</a>@endif
 </nav>
 </div>
 <div class="wrap footer-bottom"><span>© 2026 Turnkey Infotech. All rights reserved.</span><span>Prepared for {{ $prospect->business_name }} · Confidential proposal</span></div></footer>

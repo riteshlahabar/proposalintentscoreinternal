@@ -33,7 +33,6 @@ class SettingController extends Controller
             'company_address' => ['nullable', 'string', 'max:1000'],
             'company_about' => ['nullable', 'string', 'max:5000'],
             'privacy_notice' => ['nullable', 'string', 'max:10000'],
-            'why_choose_us_url' => ['nullable', 'url:http,https', 'max:500'],
             'booking_alert_whatsapp' => ['nullable', 'regex:/^\+?[0-9 -]{10,20}$/'],
             // Smart Page header only; a missing row reads as 'both' at render time.
             'header_display' => ['required', 'in:logo,name,both'],
@@ -43,7 +42,6 @@ class SettingController extends Controller
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
             'booking_alert_whatsapp.regex' => 'Enter a valid WhatsApp number with country code.',
-            'why_choose_us_url.url' => 'Enter a full link starting with https://',
         ]);
 
         foreach ($data as $key => $value) {

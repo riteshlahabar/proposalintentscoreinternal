@@ -28,3 +28,8 @@ document.getElementById('bookingForm').addEventListener('submit',async e=>{e.pre
 function copyDemoLink(){navigator.clipboard?.writeText(DEMO_URL).then(()=>alert('Demo link copied.')).catch(()=>alert('Demo link: '+DEMO_URL));}
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const visual=document.querySelector('.visual');if(visual&&window.matchMedia('(pointer:fine)').matches){const stage=visual.querySelector('.hero-stage');visual.addEventListener('pointermove',e=>{const r=visual.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.style.transform=`rotateY(${x*5}deg) rotateX(${-y*4}deg)`});visual.addEventListener('pointerleave',()=>stage.style.transform='');}
+
+/* Section links scroll without adding #demo and the like to the address bar. */
+function clearHash(){if(location.hash){history.replaceState(null,'',location.pathname+location.search);}}
+document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const target=document.getElementById(link.getAttribute('href').slice(1));if(target){target.scrollIntoView();}else{window.scrollTo(0,0);}}));
+window.addEventListener('load',clearHash);window.addEventListener('hashchange',clearHash);
