@@ -30,7 +30,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 
 - `AccessService` — salesperson ownership enforcement
 - `UploadService` — sanitized `public/upload` storage
-- Smart Page design: one template, `designs/proposal.blade.php` (assets in `public/smart-templates/proposal`). Dynamic: business, company, date, reference, website demo, the four answers, two prices, footer menu. The rest is static text. Section links scroll without changing the URL
+- Smart Page design: one template, `designs/proposal.blade.php` (assets in `public/smart-templates/proposal`). Dynamic: business, company, date, reference, website demo, the four answers, two prices, footer menu. The rest is static text. Section links scroll without changing the URL. Header and footer show `logo.webp`
 - `SmartPagePreviewService` — HTML page (private storage, served sandboxed at `/{link}/{business-name}/website-demo`; the older `/{link}/html/view` redirects) or link shown in the website demo; one is required and the HTML page wins. `LinkEmbedChecker` decides if a link can show inside the page
 - `WhyChooseUs` — "Why Choose Us" footer link: opens the page written in Settings (`/why-choose-us`, setting `why_choose_us_page`), else setting `why_choose_us_url`; both empty hides it
 - Bookings: `BookMeeting` saves to `smart_bookings` (Client Meetings), then `BookingNotifier` sends WhatsApp messages to the client and to setting `booking_alert_whatsapp`

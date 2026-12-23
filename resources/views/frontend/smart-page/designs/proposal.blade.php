@@ -57,7 +57,7 @@
 <section class="closing" id="contact" data-section="contact"><div class="wrap"><div class="closing-box reveal"><div><h2>Shall we bring your digital vision to life?</h2><p>Let’s review the demo, finalise the scope and plan your next step.</p></div><button class="btn btn-primary" type="button" data-open-booking data-track="cta_clicked" data-label="Book a meeting">Book an Online Meeting ↗</button></div></div></section>
 </main><footer class="footer"><div class="wrap footer-main">
 <div class="footer-about">
-<strong>{{ $company }}</strong>
+<img src="@assetv('smart-templates/proposal/logo.webp')" alt="Turnkey Infotech logo">
 <span>Design · Development · Digital Growth</span>
 </div>
 <nav class="footer-menu" aria-label="Explore">
