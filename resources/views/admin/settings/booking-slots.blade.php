@@ -7,6 +7,7 @@
     $value = fn (string $key) => session()->hasOldInput() ? old($key) : $slots[$key];
     $days = (array) $value('days');
     $times = \App\Support\BookingSlots::timeOptions();
+    $defaults = ['start' => '11:00', 'end' => '18:00', 'break_start' => '13:00', 'break_end' => '14:00']; // where the clock opens when empty
     $timeFields = ['start' => 'Start time', 'end' => 'End time', 'break_start' => 'Break start', 'break_end' => 'Break end'];
 @endphp
 @section('content')
@@ -30,13 +31,13 @@
                     </div>
                     @foreach($timeFields as $field => $label)
                         <div class="col-6">
-                            <label class="form-label @unless(str_starts_with($field, 'break')) required @endunless" for="{{ $field }}">{{ $label }}</label>
-                            <select class="form-select @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}">
-                                <option value="">{{ str_starts_with($field, 'break') ? 'No break' : 'Choose' }}</option>
-                                @foreach($times as $time => $text)
-                                    <option value="{{ $time }}" @selected($value($field) === $time)>{{ $text }}</option>
-                                @endforeach
-                            </select>
+                            @php
+                                $time = is_string($value($field)) && isset($times[$value($field)]) ? $value($field) : '';
+                                $empty = str_starts_with($field, 'break') ? 'No break' : '';
+                            @endphp
+                            <label class="form-label @unless($empty) required @endunless" for="{{ $field }}Clock">{{ $label }}</label>
+                            <input type="hidden" id="{{ $field }}" name="{{ $field }}" value="{{ $time }}">
+                            <button type="button" class="form-control clock-field @error($field) is-invalid @enderror" id="{{ $field }}Clock" data-clock="{{ $defaults[$field] }}" data-clock-empty="{{ $empty }}"><span>{{ $times[$time] ?? ($empty ?: 'Choose') }}</span><i class="ri-time-line"></i></button>
                             @error($field)<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     @endforeach
@@ -74,7 +75,9 @@
         <div class="text-end mt-3"><button class="btn btn-primary">Save slots</button></div>
     </div>
 </form>
+@include('admin.partials.clock-picker')
 @endsection
 @push('scripts')
+<script src="@assetv('js/clock-picker.js')"></script>
 <script src="@assetv('js/booking-slots.js')"></script>
 @endpush

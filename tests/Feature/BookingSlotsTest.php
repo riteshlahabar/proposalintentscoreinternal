@@ -86,11 +86,13 @@ class BookingSlotsTest extends TestCase
         $this->get($this->page->smartLink->publicUrl())->assertOk()
             ->assertSee("LET'S TALK · 30 MINUTES", false)->assertSee('Choose a weekday and time')
             ->assertSee('Available meeting hours: Monday to Friday, 11:00 AM–6:00 PM. Each discussion is 30 minutes.');
-        $this->get(self::URL)->assertOk()->assertSee('value="11:00" selected', false)->assertSee('value="5" checked', false)->assertDontSee('value="6" checked', false);
+        $this->get(self::URL)->assertOk()->assertSee('name="start" value="11:00"', false)->assertSee('<span>11:00 AM</span>', false)->assertSee('<span>No break</span>', false)->assertSee('value="5" checked', false)->assertDontSee('value="6" checked', false);
     }
 
     public function test_custom_hours_length_and_break(): void
     {
+        $this->save(['start' => '10:05', 'end' => '12:10', 'length' => '60'])->assertSessionHasNoErrors();
+        $this->assertSame(['10:05 AM', '11:05 AM'], $this->slots());
         $this->save(['start' => '09:30', 'end' => '16:00', 'length' => '60', 'break_start' => '13:00', 'break_end' => '14:00'])->assertSessionHasNoErrors();
 
         $this->assertSame(['9:30 AM', '10:30 AM', '11:30 AM', '2:00 PM', '3:00 PM'], $this->slots());

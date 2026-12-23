@@ -43,12 +43,12 @@ class BookingSlots
         return array_replace(self::DEFAULTS, array_intersect_key(is_array($saved) ? $saved : [], self::DEFAULTS));
     }
 
-    /** Choices for the time fields: "HH:MM" => "h:MM AM/PM", every 15 minutes. */
+    /** Choices for the time fields: "HH:MM" => "h:MM AM/PM", every 5 minutes as on the clock. */
     public static function timeOptions(): array
     {
         $options = [];
 
-        for ($minute = 0; $minute < 1440; $minute += 15) {
+        for ($minute = 0; $minute < 1440; $minute += 5) {
             $options[sprintf('%02d:%02d', intdiv($minute, 60), $minute % 60)] = self::label($minute);
         }
 
