@@ -86,7 +86,7 @@
    <div><label class="booking-label">1. SELECT A DATE</label><div class="booking-month"><button type="button" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button type="button" id="nextMonth" aria-label="Next month">›</button></div><div class="calendar-grid" id="calendarGrid"></div></div>
    <div><label class="booking-label">2. SELECT A TIME · IST</label><div class="slot-list" id="slotList"></div></div>
   </div>
-  <form id="bookingForm"><div class="booking-fields"><input class="full" name="name" placeholder="Your name" autocomplete="name" required><input class="full" name="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp number (with country code)" autocomplete="tel" required pattern="[+0-9 ()-]{8,20}" title="Enter a valid WhatsApp number"></div><button class="booking-submit" type="submit">Confirm slot &amp; add to calendar ↗</button></form>
+  <form id="bookingForm"><div class="booking-fields"><input class="full" name="name" placeholder="Your name" autocomplete="name" required><input class="full" name="whatsapp" type="tel" inputmode="tel" placeholder="WhatsApp number (with country code)" autocomplete="tel" required pattern="[+0-9 ()-]{8,20}" title="Enter a valid WhatsApp number"></div><button class="booking-submit" type="submit">Confirm slot</button></form>
   <div class="booking-status" id="bookingStatus" role="status"></div>
  </div>
 </div>

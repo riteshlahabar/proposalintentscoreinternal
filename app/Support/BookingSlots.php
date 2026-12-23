@@ -110,7 +110,6 @@ class BookingSlots
         return [
             'days' => $settings['days'],
             'closed_dates' => $settings['closed_dates'],
-            'length' => $settings['length'],
             'slots' => self::slots($settings),
             'day_word' => self::dayWord($settings),
         ];
