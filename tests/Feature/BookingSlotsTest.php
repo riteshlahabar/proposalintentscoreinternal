@@ -202,6 +202,22 @@ class BookingSlotsTest extends TestCase
         $this->taken()->assertNotFound();
     }
 
+    public function test_times_that_have_passed_today_are_hidden(): void
+    {
+        $this->book('2026-12-23', '4:00 PM')->assertCreated();
+        $this->save(['start' => '14:00', 'end' => '17:00']);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-23 15:00', 'Asia/Kolkata'));
+        $this->taken()->assertExactJson(['taken' => ['2026-12-23' => ['2:00 PM', '2:30 PM', '3:00 PM', '4:00 PM']]]);
+
+        // Just after midnight in India it is still the day before in UTC.
+        Carbon::setTestNow(Carbon::parse('2026-12-24 00:30', 'Asia/Kolkata'));
+        $this->taken()->assertExactJson(['taken' => []]);
+
+        Carbon::setTestNow(Carbon::parse('2026-12-24 20:00', 'Asia/Kolkata'));
+        $this->taken()->assertExactJson(['taken' => ['2026-12-24' => ['2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM']]]);
+    }
+
     public function test_old_booking_still_blocks_after_the_length_changes(): void
     {
         $this->book('2026-12-24', '11:30 AM')->assertCreated();

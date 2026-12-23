@@ -91,6 +91,19 @@ class BookingSlots
         return array_map(array_values(...), $taken);
     }
 
+    /**
+     * Today's slots that have already started, by date, in the same form as taken().
+     *
+     * @return array<string, list<string>>
+     */
+    public static function passed(array $settings): array
+    {
+        $now = now(self::TIMEZONE);
+        $passed = array_filter(self::startMinutes($settings), fn (int $minute) => $minute <= $now->hour * 60 + $now->minute);
+
+        return $passed ? [$now->format('Y-m-d') => array_map(self::label(...), array_values($passed))] : [];
+    }
+
     /** What the booking popup script needs. */
     public static function forPopup(array $settings): array
     {

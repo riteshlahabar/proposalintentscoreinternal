@@ -8,15 +8,17 @@ use App\Repositories\SmartLink\BookingRepository;
 use App\Support\BookingSlots;
 use Illuminate\Http\JsonResponse;
 
-/** Booked slots for the popup calendar: dates and times only, never who booked them. */
+/** Slots the popup must not offer, booked or already passed today: dates and times only, never who booked them. */
 class TakenSlotController extends Controller
 {
     public function __invoke(SmartLinkModel $link, BookingRepository $bookings): JsonResponse
     {
         $link->livePageOrFail();
 
+        $settings = BookingSlots::current();
+
         return response()->json([
-            'taken' => (object) BookingSlots::taken(BookingSlots::current(), $bookings->upcomingStarts()),
+            'taken' => (object) array_merge_recursive(BookingSlots::passed($settings), BookingSlots::taken($settings, $bookings->upcomingStarts())),
         ]);
     }
 }
