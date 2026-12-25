@@ -29,7 +29,7 @@ class Prospect extends Model
     protected $fillable = [
         'business_name', 'contact_name', 'website', 'email', 'phone',
         'industry', 'address', 'area', 'city', 'landmark', 'district', 'state', 'pincode',
-        'offer', 'salesperson_id', 'status',
+        'offer', 'salesperson_id', 'status', 'external_id', 'external_payload_hash',
     ];
 
     public function fullAddress(): string

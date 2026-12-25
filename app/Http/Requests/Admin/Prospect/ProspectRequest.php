@@ -18,7 +18,19 @@ class ProspectRequest extends FormRequest
         // Edit Details leaves the page content to Edit Page Content.
         $content = $this->route('prospect') ? [] : SmartPageContentRequest::contentRules();
 
-        return $content + [
+        return $content + self::detailRules() + [
+            'salesperson_id' => ['nullable', 'exists:users,id'],
+            'status' => ['nullable', Rule::in(Prospect::STATUSES)],
+            'template_id' => ['required', 'exists:smart_page_templates,id'],
+            'html_page' => [Rule::requiredIf(fn () => blank($this->input('link_url')) && ! $this->hasUploadedPage()), 'nullable', 'file', 'extensions:html,htm', 'mimetypes:text/*,application/xhtml+xml', 'max:5120'],
+            'link_url' => ['nullable', 'url:https', 'max:500'],
+        ];
+    }
+
+    /** Shared with the private API. */
+    public static function detailRules(): array
+    {
+        return [
             'business_name' => ['required', 'string', 'max:180'],
             'contact_name' => ['nullable', 'string', 'max:120'],
             'website' => ['nullable', 'string', 'max:200'],
@@ -33,11 +45,6 @@ class ProspectRequest extends FormRequest
             'state' => ['nullable', 'string', 'max:100'],
             'pincode' => ['nullable', 'digits:6'],
             'personalized_message' => ['nullable', 'string', 'max:5000'],
-            'salesperson_id' => ['nullable', 'exists:users,id'],
-            'status' => ['nullable', Rule::in(Prospect::STATUSES)],
-            'template_id' => ['required', 'exists:smart_page_templates,id'],
-            'html_page' => [Rule::requiredIf(fn () => blank($this->input('link_url')) && ! $this->hasUploadedPage()), 'nullable', 'file', 'extensions:html,htm', 'mimetypes:text/*,application/xhtml+xml', 'max:5120'],
-            'link_url' => ['nullable', 'url:https', 'max:500'],
         ];
     }
 
