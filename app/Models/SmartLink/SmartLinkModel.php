@@ -42,6 +42,12 @@ class SmartLinkModel extends Model
         return route('smart.html', ['link' => $this->id, 'name' => $this->nameSlug()]);
     }
 
+    /** The reference printed on the proposal page. */
+    public function reference(): string
+    {
+        return 'TK-'.str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
+    }
+
     /** Business name reduced to a URL segment: "Bark & Bath" => "bark-bath". */
     public function nameSlug(): string
     {

@@ -48,6 +48,11 @@ return [
         'subject' => env('VAPID_SUBJECT'),
     ],
 
+    // Private API for our own apps (docs/private-api.md). Empty keeps the API closed.
+    'private_api' => [
+        'token_hash' => env('PRIVATE_API_TOKEN_HASH'),
+    ],
+
     'pagespeed' => [
         'key' => env('PAGESPEED_API_KEY'),
     ],

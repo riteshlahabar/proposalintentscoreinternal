@@ -45,6 +45,7 @@ Controllers are split by module. Models are split by business domain. Views are 
 - Client address: `Prospect::ADDRESS_FIELDS` (address, area, city, landmark, district, state, pincode), which replaced `location`
 - `prospects.offer` has no form input any more; saved values still show on All Smart Links and the prospect page
 - Website and Instagram audits were removed from the prospect page; their saved rows stay in the database. The Instagram Session page is switched off for now (commented in `AdminMenu` and `routes/web.php`)
+- Private API for our own apps (`/api/v1`, `routes/api.php`, [docs/private-api.md](docs/private-api.md)): `PublishProposal` creates or updates a proposal by `prospects.external_id`, `ApiProposalRepository` and `EventFeedRepository` read engagement. They only reach prospects with an `external_id`; the first active admin owns those
 - `CsvService` — reusable streaming import/export
 - `AnalyticsService` — event/session tracking + scoring
 - `PresentationBuilderService` — public token/reference + default sections
